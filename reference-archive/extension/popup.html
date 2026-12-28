@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>PICKUT</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { width: 340px; margin: 0; padding: 16px; background: #0a0a0a; color: #f5f5f5; font: 14px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; word-break: keep-all; }
+  h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 17px; }
+  p { margin: 0; }
+  form { display: grid; gap: 12px; }
+  #shot { position: relative; aspect-ratio: 16 / 9; background: #1e1e1e; border-radius: 6px; overflow: hidden; }
+  #shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #time { position: absolute; left: 6px; bottom: 6px; padding: 0 7px; background: rgb(0 0 0 / .85); border-radius: 3px; }
+  #title { font-weight: 600; }
+  label { display: grid; gap: 4px; color: #a3a3a3; font-size: 13px; }
+  input, select, button { font: inherit; color: #f5f5f5; }
+  input, select { width: 100%; padding: 8px 10px; background: #141414; border: 1px solid #2e2e2e; border-radius: 6px; }
+  button { padding: 9px 14px; background: #1e1e1e; border: 1px solid #2e2e2e; border-radius: 6px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .solid { background: #e50914; border-color: #e50914; color: #fff; font-weight: 600; }
+  :focus-visible { outline: 2px solid #e50914; outline-offset: 2px; }
+  #message { margin-top: 12px; }
+  #message:empty { display: none; }
+  .bad { color: #ff7a6b; }
+  #open { width: 100%; margin-top: 12px; }
+</style>
+<h1><img src="icon48.png" alt="" width="24" height="24">PICKUT</h1>
+<form id="form" hidden>
+  <div id="shot"><img id="pic" alt="저장할 장면"><span id="time"></span></div>
+  <p id="title"></p>
+  <label>왜 저장하나요? <input id="memo" maxlength="2000" placeholder="예: 제품 등장 타이밍이 좋아서" autocomplete="off"></label>
+  <label id="board-row">보드 <select id="board"></select></label>
+  <button type="submit" class="solid">이 장면 저장</button>
+</form>
+<p id="message" role="status">화면을 읽고 있어요</p>
+<button type="button" id="open" hidden>PICKUT에서 보기</button>
+<script src="popup.js"></script>
+</html>

@@ -1,0 +1,28 @@
+CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE applications (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL, job TEXT NOT NULL, reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'waiting', created INTEGER NOT NULL);
+CREATE TABLE users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL UNIQUE COLLATE NOCASE, bio TEXT NOT NULL DEFAULT '', password TEXT NOT NULL, admin INTEGER NOT NULL DEFAULT 0, suspended INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+CREATE INDEX users_suspended ON users (id) WHERE suspended = 1;
+CREATE TABLE tickets (hash TEXT PRIMARY KEY, kind TEXT NOT NULL, email TEXT NOT NULL COLLATE NOCASE, admin INTEGER NOT NULL DEFAULT 0, expires INTEGER NOT NULL);
+CREATE TABLE sessions (hash TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
+CREATE INDEX sessions_user ON sessions (user);
+CREATE TABLE hits (key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TABLE videos (kind TEXT NOT NULL, video TEXT NOT NULL, title TEXT NOT NULL, source TEXT NOT NULL, poster TEXT, PRIMARY KEY (kind, video));
+CREATE TABLE posts (id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, body TEXT NOT NULL, tags TEXT NOT NULL, scene TEXT, solved INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+CREATE INDEX posts_kind ON posts (kind, created);
+CREATE INDEX posts_user ON posts (user, created);
+CREATE TABLE comments (id TEXT PRIMARY KEY, post TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, scene TEXT, created INTEGER NOT NULL);
+CREATE INDEX comments_post ON comments (post, created);
+CREATE INDEX comments_user ON comments (user);
+-- 찾을 말. src는 그 말이 나온 글이나 댓글의 id
+CREATE TABLE terms (term TEXT NOT NULL, post TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE, src TEXT NOT NULL, weight INTEGER NOT NULL, PRIMARY KEY (term, post, src)) WITHOUT ROWID;
+CREATE INDEX terms_post ON terms (post);
+CREATE TABLE follows (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, target TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY (user, target)) WITHOUT ROWID;
+CREATE INDEX follows_target ON follows (target);
+CREATE TABLE blocks (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, target TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY (user, target)) WITHOUT ROWID;
+CREATE INDEX blocks_target ON blocks (target);
+CREATE TABLE reports (id TEXT PRIMARY KEY, user TEXT REFERENCES users(id) ON DELETE SET NULL, post TEXT REFERENCES posts(id) ON DELETE CASCADE, comment TEXT REFERENCES comments(id) ON DELETE CASCADE, reason TEXT NOT NULL, created INTEGER NOT NULL);
+CREATE INDEX reports_post ON reports (post);
+CREATE INDEX reports_comment ON reports (comment);
+CREATE INDEX reports_user ON reports (user);
+CREATE TABLE drawer (id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, video TEXT NOT NULL, start REAL NOT NULL, scene TEXT NOT NULL, origin TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL);
+CREATE INDEX drawer_user ON drawer (user, created);

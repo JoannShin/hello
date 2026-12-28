@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스 카드</title>
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --sidebar: #161616;
+    --card: #111111;
+    --border: #2A2A2A;
+    --text: #F5F5F5;
+    --muted: #A3A3A3;
+    --accent: #39FF14;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Noto Sans KR", sans-serif;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    flex: 0 0 220px;
+    width: 220px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+  }
+  .brand { margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--text); }
+  .sidebar-button {
+    display: block;
+    width: 100%;
+    font: inherit;
+    font-size: 14px;
+    padding: 10px 12px;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .examples { margin-top: 20px; }
+  .examples-title { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+  .example {
+    display: block;
+    width: 100%;
+    margin: 0 0 8px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: left;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    word-break: keep-all;
+  }
+  .main { flex: 1 1 auto; min-width: 0; padding: 24px; overflow-y: auto; max-height: 100vh; }
+  .search { display: flex; flex-wrap: wrap; gap: 8px; }
+  .search input {
+    flex: 1 1 220px;
+    min-width: 0;
+    font: inherit;
+    padding: 12px 14px;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .primary {
+    font: inherit;
+    font-size: 14px;
+    padding: 12px 18px;
+    color: #000;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .primary:hover { opacity: 0.9; }
+  .status { min-height: 24px; margin: 14px 0 0; font-size: 15px; color: var(--text); }
+  .status.is-error { font-weight: 700; }
+  .note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+  .card {
+    margin-top: 20px;
+    padding: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+  }
+  .ref-id { font-size: 12px; color: var(--muted); }
+  #card-link { color: var(--accent); }
+  .card-link { color: var(--accent); }
+  .card h2 { font-size: 22px; line-height: 1.4; margin: 0 0 14px; color: var(--text); }
+  .row { display: flex; gap: 10px; margin: 0 0 10px; font-size: 14px; }
+  .row dt { flex: 0 0 88px; margin: 0; color: var(--muted); }
+  .row dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .tags li { font-size: 13px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--text); }
+  .memo { margin: 4px 0 0; white-space: pre-wrap; }
+  .actions { margin-top: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .ghost {
+    font: inherit;
+    font-size: 14px;
+    padding: 10px 16px;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .ghost:hover { border-color: var(--text); }
+  .timestamp-button {
+    font: inherit;
+    font-size: 14px;
+    padding: 10px 16px;
+    background: #39FF14;
+    color: #000;
+    border: 1px solid #39FF14;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .timestamp-button:hover { border-color: #39FF14; opacity: 0.9; }
+  .copied { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .cell {
+    min-width: 0;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .cell-label { display: block; margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+  .cell code, .cell .chips {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+  .chips span {
+    font-size: 13px;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--accent);
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .results { margin-top: 20px; }
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .results-grid .card { margin-top: 0; }
+  .card .card-title { font-size: 22px; line-height: 1.4; margin: 0 0 14px; color: var(--text); }
+  .card-cells {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .missing { margin-top: 12px; }
+  @media (max-width: 959px) {
+    .main { overflow: visible; max-height: none; }
+    .results-grid { grid-template-columns: 1fr; }
+  }
+  input:focus, button:focus, a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection { background: #39FF14; color: #000; }
+  @media (max-width: 759px) {
+    .app { flex-direction: column; }
+    .sidebar {
+      flex: 0 0 auto;
+      width: 100%;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; }
+    .examples-title { width: 100%; margin: 0; }
+    .example { width: auto; flex: 1 1 180px; }
+    .main { padding: 16px; }
+    .meta { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <p class="brand">레퍼런스 카드</p>
+    <button type="button" id="new-button" class="sidebar-button">+ 새로 찾기</button>
+    <div class="examples">
+      <p class="examples-title">예시 장면</p>
+      <button type="button" class="example" data-query="비 오는 골목, 네온 반사">비 오는 골목, 네온 반사</button>
+      <button type="button" class="example" data-query="해먹">해먹</button>
+      <button type="button" class="example" data-query="sf, 자동차">sf, 자동차</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <form id="search-form" class="search">
+      <label class="sr-only" for="scene-input">장면 입력</label>
+      <input id="scene-input" type="text" placeholder="예: sf, 자동차" autocomplete="off">
+      <button type="submit" class="primary">카드 만들기</button>
+    </form>
+
+    <p class="note">장면어는 레퍼런스의 대표 장면 단어, 분위기 단어는 레퍼런스에 정한 값, 번호는 레퍼런스 번호예요.</p>
+
+    <p id="status" class="status" role="status" aria-live="polite">찾고 싶은 장면을 입력해 보세요</p>
+
+    <div class="results" hidden></div>
+
+    <section id="card" class="card" hidden>
+      <div class="card-top">
+        <span class="badge" id="badge">가상 레퍼런스</span>
+        <span id="ref-id" class="ref-id"></span>
+      </div>
+      <h2 id="card-title"></h2>
+      <dl class="row"><dt>출처</dt><dd id="card-source"></dd></dl>
+      <dl class="row"><dt>링크</dt><dd><a id="card-link" href="#" target="_blank" rel="noopener"></a></dd></dl>
+      <dl class="row"><dt>태그</dt><dd><ul id="card-tags" class="tags"></ul></dd></dl>
+      <dl class="row"><dt>메모</dt><dd id="card-memo" class="memo"></dd></dl>
+      <div class="actions">
+        <button type="button" id="timestamp-button" class="ghost timestamp-button" hidden>0:05부터 보기</button>
+        <button type="button" id="copy-button" class="ghost" hidden>링크와 메모 복사</button>
+      </div>
+      <p id="copied" class="copied card-copied" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="meta" class="meta" hidden>
+      <div class="cell">
+        <span class="cell-label">일치한 단어</span>
+        <span id="matched" class="chips"></span>
+      </div>
+      <div class="cell">
+        <span class="cell-label">제안 파일 이름</span>
+        <code id="file-name"></code>
+      </div>
+      <div class="cell">
+        <span class="cell-label">제안 폴더 이름</span>
+        <code id="folder-name"></code>
+      </div>
+    </section>
+
+    <p id="missing" class="note missing" hidden></p>
+  </main>
+</div>
+
+<script>
+  var REFS = [
+    {
+      id: "ref-01",
+      title: "[가상] 비 오는 골목 네온 간판",
+      source: "가상 스튜디오 블루룸",
+      link: "https://example.com/ref-01",
+      tags: ["비 오는 밤", "골목", "네온", "반사", "젖은 아스팔트"],
+      memo: "젖은 골목 바닥에 네온 빛이 반사되고, 늦은 밤 광고 촬영에 쓰기 좋은 장면이에요.",
+      scene: "골목",
+      mood: "몽환"
+    },
+    {
+      id: "ref-02",
+      title: "[가상] 새벽 창고 물류 동선",
+      source: "가상 필름 아카이브 노스",
+      link: "https://example.com/ref-02",
+      tags: ["새벽", "창고", "물류", "형광등", "이동"],
+      memo: "형광등이 켜진 창고 바닥을 따라 사람 없이 이어지는 동선을 담았어요.",
+      scene: "창고",
+      mood: "고요"
+    },
+    {
+      id: "ref-03",
+      title: "[가상] 여름 해변 수영장 물보라",
+      source: "가상 스톡 라이브러리 루프",
+      link: "https://example.com/ref-03",
+      tags: ["여름", "해변", "수영장", "물보라", "햇빛"],
+      memo: "물보라가 햇빛에 부서지는 순간을 짧게 잡았어요.",
+      scene: "해변",
+      mood: "청량"
+    },
+    {
+      id: "ref-04",
+      title: "[가상] 도시 옥상 노을 타임랩스",
+      source: "가상 스튜디오 그레이브",
+      link: "https://example.com/ref-04",
+      tags: ["도시", "옥상", "노을", "타임랩스", "하늘"],
+      memo: "옥상에서 하늘이 천천히 붉어지는 변화를 이어 붙였어요.",
+      scene: "옥상",
+      mood: "노을"
+    },
+    {
+      id: "ref-05",
+      title: "[가상] 카페 창가 손 제스처",
+      source: "가상 필름 아카이브 이스트",
+      link: "https://example.com/ref-05",
+      tags: ["카페", "창가", "손", "커피", "대화"],
+      memo: "창가에서 컵을 만지는 손 동작만 가까이 잡았어요.",
+      scene: "카페",
+      mood: "따뜻함"
+    },
+    {
+      id: "ref-06",
+      title: "[가상] 숲길 새벽 안개 트래킹",
+      source: "가상 스튜디오 사우스",
+      link: "https://example.com/ref-06",
+      tags: ["숲", "새벽", "안개", "트래킹", "발소리"],
+      memo: "안개가 낀 숲길을 걷는 발소리 위주로 담았어요.",
+      scene: "숲",
+      mood: "안개"
+    },
+    {
+      id: "ref-07",
+      title: "[가상] 스튜디오 제품 회전 샷",
+      source: "가상 스톡 라이브러리 웨스트",
+      link: "https://example.com/ref-07",
+      tags: ["스튜디오", "제품", "회전", "조명", "배경"],
+      memo: "무표정 배경 위에서 제품이 한 바퀴 도는 짧은 샷이에요.",
+      scene: "스튜디오",
+      mood: "미니멀"
+    },
+    {
+      id: "ref-08",
+      title: "[가상] 겨울 거리 김 서린 유리",
+      source: "가상 필름 아카이브 센트럴",
+      link: "https://example.com/ref-08",
+      tags: ["겨울", "거리", "김", "유리", "눈"],
+      memo: "유리에 김이 서린 채 바깥 불빛이 번지는 장면이에요.",
+      scene: "거리",
+      mood: "서늘"
+    },
+    {
+      id: "ref-09",
+      title: "[가상] 밤 도로 자동차 불빛 흐름",
+      source: "가상 스튜디오 블루룸",
+      link: "https://example.com/ref-09",
+      tags: ["밤", "도로", "자동차", "불빛", "흐름"],
+      memo: "밤 도로에 길게 늘어선 불빛의 흐름을 잡았어요.",
+      scene: "도로",
+      mood: "역동"
+    },
+    {
+      id: "ref-10",
+      title: "[가상] 주방 재료 손질 클로즈업",
+      source: "가상 필름 아카이브 노스",
+      link: "https://example.com/ref-10",
+      tags: ["주방", "재료", "손질", "클로즈업", "도마"],
+      memo: "도마 위에서 재료를 다루는 손만 가까이 담았어요.",
+      scene: "주방",
+      mood: "담백"
+    },
+    {
+      id: "ref-11",
+      title: "[가상] 공연장 조명 색 전환",
+      source: "가상 스튜디오 그레이브",
+      link: "https://example.com/ref-11",
+      tags: ["공연", "조명", "색", "무대", "전환"],
+      memo: "무대의 색이 한 번에 바뀌는 짧은 장면이에요.",
+      scene: "무대",
+      mood: "화려"
+    },
+    {
+      id: "ref-12",
+      title: "[가상] 골목 가로등 아래 자전거",
+      source: "가상 스톡 라이브러리 루프",
+      link: "https://example.com/ref-12",
+      tags: ["골목", "가로등", "자전거", "밤", "그림자"],
+      memo: "가로등 아래 자전거가 그림자 쪽으로 지나가는 장면이에요.",
+      scene: "가로등",
+      mood: "아늑함"
+    },
+    {
+      id: "ref-13",
+      title: "[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1",
+      source: "광고로 보는 브랜드와 브랜딩 (YouTube)",
+      link: "https://www.youtube.com/watch?v=TvIBzS0KHGY",
+      tags: ["핸드폰", "스마트폰", "일정", "나뭇잎", "초록"],
+      memo: "초록 나뭇잎을 배경으로 핸드폰 화면을 넘기는 장면",
+      scene: "핸드폰",
+      mood: "여유",
+      start: 1,
+      real: true
+    },
+    {
+      id: "ref-14",
+      title: "[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1",
+      source: "광고로 보는 브랜드와 브랜딩 (YouTube)",
+      link: "https://www.youtube.com/watch?v=TvIBzS0KHGY",
+      tags: ["해먹", "휴식", "나무", "테라스", "자연"],
+      memo: "나무에 둘러싸인 테라스에서 해먹에 기대어 쉬는 장면",
+      scene: "해먹",
+      mood: "평온",
+      start: 5,
+      real: true
+    },
+    {
+      id: "ref-15",
+      title: "[비마트] 2026 브랜딩 캠페인 광고 영상 - 라면 국물 편",
+      source: "광고로 보는 브랜드와 브랜딩 (YouTube)",
+      link: "https://www.youtube.com/watch?v=rFexfb3aZqE",
+      tags: ["찬장", "선반", "식재료", "인물", "시점샷"],
+      memo: "찬장 안쪽에서 문을 연 인물을 바라보는 구도",
+      scene: "찬장",
+      mood: "일상",
+      start: 1,
+      real: true
+    },
+    {
+      id: "ref-16",
+      title: "[비마트] 2026 브랜딩 캠페인 광고 영상 - 라면 국물 편",
+      source: "광고로 보는 브랜드와 브랜딩 (YouTube)",
+      link: "https://www.youtube.com/watch?v=rFexfb3aZqE",
+      tags: ["초능력", "식탁", "파우치", "실내", "코믹"],
+      memo: "식탁에 앉은 인물이 식품 파우치를 들고 바라보는 장면",
+      scene: "초능력",
+      mood: "유쾌",
+      start: 10,
+      real: true
+    },
+    {
+      id: "ref-17",
+      title: "The Empowered, TUCSON | Performance 편",
+      source: "현대자동차 (YouTube 공식 채널)",
+      link: "https://www.youtube.com/watch?v=Tsbx2QJn6m8",
+      tags: ["자동차", "협곡", "주행", "후면샷", "질주"],
+      memo: "좁은 협곡 사이를 달리는 자동차를 뒤에서 따라가는 장면",
+      scene: "자동차",
+      mood: "강렬",
+      start: 16,
+      real: true
+    },
+    {
+      id: "ref-18",
+      title: "The Empowered, TUCSON | Performance 편",
+      source: "현대자동차 (YouTube 공식 채널)",
+      link: "https://www.youtube.com/watch?v=Tsbx2QJn6m8",
+      tags: ["SF", "사막", "모래먼지", "항공샷", "추격"],
+      memo: "사막에서 모래먼지를 일으키며 달리는 차량들을 위에서 내려다본 장면",
+      scene: "SF",
+      mood: "웅장",
+      start: 8,
+      real: true
+    }
+  ];
+
+  var PARTICLES = [
+    "으로부터", "이라고", "이라는", "한테서", "에게", "한테", "으로", "부터", "까지", "처럼", "대로",
+    "이랑", "이란", "에서", "보다", "로", "을", "를", "이", "가", "은", "는", "에", "의", "도", "만", "와", "과", "께"
+  ];
+
+  var form = document.getElementById("search-form");
+  var input = document.getElementById("scene-input");
+  var statusEl = document.getElementById("status");
+  var cardEl = document.getElementById("card");
+  var metaEl = document.getElementById("meta");
+  var refIdEl = document.getElementById("ref-id");
+  var titleEl = document.getElementById("card-title");
+  var sourceEl = document.getElementById("card-source");
+  var linkEl = document.getElementById("card-link");
+  var tagsEl = document.getElementById("card-tags");
+  var memoEl = document.getElementById("card-memo");
+  var matchedEl = document.getElementById("matched");
+  var fileNameEl = document.getElementById("file-name");
+  var folderNameEl = document.getElementById("folder-name");
+  var copyButton = document.getElementById("copy-button");
+  var timestampButton = document.getElementById("timestamp-button");
+  var badgeEl = document.getElementById("badge");
+  var copiedEl = document.getElementById("copied");
+  var newButton = document.getElementById("new-button");
+  var exampleButtons = document.querySelectorAll(".example");
+  var resultsEl = document.querySelector(".results");
+  var missingEl = document.getElementById("missing");
+
+  var current = null;
+
+  function tokenize(text) {
+    return (text.toLowerCase().match(/[0-9a-z가-힣]+/g) || []);
+  }
+
+  function containsWord(text, word) {
+    var escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var pattern = "(^|[^0-9a-z가-힣])" + escaped + "([^0-9a-z가-힣]|$)";
+    return new RegExp(pattern, "i").test(text);
+  }
+
+  function fieldText(item) {
+    return [item.title].concat(item.tags).concat([item.memo]).join(" ");
+  }
+
+  function stripParticle(token) {
+    var stem = token;
+    for (var depth = 0; depth < 2; depth += 1) {
+      var next = null;
+      for (var i = 0; i < PARTICLES.length; i += 1) {
+        var particle = PARTICLES[i];
+        if (stem.length > particle.length && stem.slice(-particle.length) === particle) {
+          next = stem.slice(0, -particle.length);
+          break;
+        }
+      }
+      if (next === null || next.length < 2) { break; }
+      stem = next;
+    }
+    return stem;
+  }
+
+  function searchWords(query) {
+    var tokens = tokenize(query);
+    var words = [];
+
+    tokens.forEach(function (token) {
+      if (token.length === 1) {
+        if (words.indexOf(token) === -1) { words.push(token); }
+        return;
+      }
+
+      var candidates = [token];
+      var stem = stripParticle(token);
+      if (stem !== token && stem.length >= 2) { candidates.push(stem); }
+
+      candidates.forEach(function (word) {
+        if (words.indexOf(word) === -1) { words.push(word); }
+      });
+    });
+
+    return words;
+  }
+
+  function findBest(query) {
+    var words = searchWords(query);
+    var best = null;
+    var bestScore = 0;
+    var bestMatched = [];
+
+    REFS.forEach(function (item) {
+      var text = fieldText(item);
+      var matched = words.filter(function (word) { return containsWord(text, word); });
+      if (matched.length > bestScore ||
+          (matched.length === bestScore && best !== null && !best.real && item.real)) {
+        bestScore = matched.length;
+        best = item;
+        bestMatched = matched;
+      }
+    });
+
+    return { item: best, matched: bestMatched, score: bestScore };
+  }
+
+  function showMessage(text, isError) {
+    statusEl.textContent = text;
+    statusEl.className = "status" + (isError ? " is-error" : "");
+  }
+
+  function clearResult() {
+    cardEl.hidden = true;
+    metaEl.hidden = true;
+    copyButton.hidden = true;
+    timestampButton.hidden = true;
+    resultsEl.hidden = true;
+    resultsEl.innerHTML = "";
+    missingEl.hidden = true;
+    missingEl.textContent = "";
+    badgeEl.textContent = "가상 레퍼런스";
+    current = null;
+    refIdEl.textContent = "";
+    titleEl.textContent = "";
+    sourceEl.textContent = "";
+    linkEl.href = "#";
+    linkEl.textContent = "";
+    tagsEl.innerHTML = "";
+    memoEl.textContent = "";
+    matchedEl.innerHTML = "";
+    fileNameEl.textContent = "";
+    folderNameEl.textContent = "";
+    copiedEl.textContent = "";
+  }
+
+  function referenceNumber(item) {
+    var digits = String(item.id).match(/[0-9]+/);
+    return digits ? digits[0] : "";
+  }
+
+  function formatTime(seconds) {
+    var total = Math.max(0, Math.floor(seconds));
+    var minutes = Math.floor(total / 60);
+    var remainder = total % 60;
+    return minutes + ":" + (remainder < 10 ? "0" : "") + remainder;
+  }
+
+  function makeCard(item, matched) {
+    current = item;
+    cardEl.className = "card";
+
+    refIdEl.textContent = item.id;
+    titleEl.textContent = item.title;
+    sourceEl.textContent = item.source;
+    linkEl.href = item.link;
+    linkEl.textContent = item.link;
+
+    badgeEl.textContent = item.real ? "실제 링크" : "가상 레퍼런스";
+
+    tagsEl.innerHTML = "";
+    item.tags.forEach(function (tag) {
+      var li = document.createElement("li");
+      li.textContent = tag;
+      tagsEl.appendChild(li);
+    });
+
+    memoEl.textContent = item.memo;
+
+    matchedEl.innerHTML = "";
+    matched.forEach(function (word) {
+      var span = document.createElement("span");
+      span.textContent = word;
+      matchedEl.appendChild(span);
+    });
+
+    fileNameEl.textContent = item.scene + "_" + item.mood + "_" + referenceNumber(item);
+    folderNameEl.textContent = item.scene;
+
+    cardEl.hidden = false;
+    metaEl.hidden = false;
+    copyButton.hidden = false;
+
+    if (typeof item.start === "number") {
+      timestampButton.hidden = false;
+      timestampButton.textContent = formatTime(item.start) + "부터 보기";
+    } else {
+      timestampButton.hidden = true;
+    }
+  }
+
+  var activeCopyCard = null;
+
+  function setCopied(card, ok) {
+    var copied = card.querySelector(".card-copied");
+    if (!copied) {
+      return;
+    }
+    copied.textContent = ok ? "링크와 메모를 복사했어요." : "복사에 실패했어요. 링크와 메모를 직접 선택해 복사해 주세요.";
+  }
+
+  function handleCardCopy(card, item) {
+    activeCopyCard = card;
+
+    var text = item.link;
+    if (typeof item.start === "number") {
+      text = text + "&t=" + item.start + "s";
+    }
+    text = text + "\n" + item.memo;
+
+    var copied = card.querySelector(".card-copied");
+    if (copied) {
+      copied.textContent = "";
+    }
+
+    if (copyHandler && typeof copyHandler.postMessage === "function") {
+      copyHandler.postMessage({ type: "copy", text: text });
+      return;
+    }
+
+    var done = function (ok) {
+      setCopied(card, ok);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        done(true);
+      }, function () {
+        legacyCopy(text, done);
+      });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function showMissing(missing) {
+    if (missing.length > 0) {
+      missingEl.textContent = "맞는 레퍼런스가 없는 키워드: " + missing.join(", ");
+      missingEl.hidden = false;
+    } else {
+      missingEl.textContent = "";
+      missingEl.hidden = true;
+    }
+  }
+
+  function createResultCard(item, matched) {
+    var card = document.createElement("article");
+    card.className = "card result-card";
+    card.setAttribute("data-ref-id", item.id);
+
+    var top = document.createElement("div");
+    top.className = "card-top";
+    var badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = item.real ? "실제 링크" : "가상 레퍼런스";
+    var refId = document.createElement("span");
+    refId.className = "ref-id";
+    refId.textContent = item.id;
+    top.appendChild(badge);
+    top.appendChild(refId);
+    card.appendChild(top);
+
+    var title = document.createElement("h3");
+    title.className = "card-title";
+    title.textContent = item.title;
+    card.appendChild(title);
+
+    function addRow(labelText, valueNode, className) {
+      var row = document.createElement("dl");
+      row.className = "row";
+      var dt = document.createElement("dt");
+      dt.textContent = labelText;
+      var dd = document.createElement("dd");
+      if (className) {
+        dd.className = className;
+      }
+      dd.appendChild(valueNode);
+      row.appendChild(dt);
+      row.appendChild(dd);
+      card.appendChild(row);
+      return dd;
+    }
+
+    addRow("출처", document.createTextNode(item.source));
+
+    var link = document.createElement("a");
+    link.className = "card-link";
+    link.href = item.link;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = item.link;
+    addRow("링크", link);
+
+    var tagsList = document.createElement("ul");
+    tagsList.className = "tags";
+    item.tags.forEach(function (tag) {
+      var li = document.createElement("li");
+      li.textContent = tag;
+      tagsList.appendChild(li);
+    });
+    addRow("태그", tagsList);
+
+    addRow("메모", document.createTextNode(item.memo), "memo card-memo");
+
+    var actions = document.createElement("div");
+    actions.className = "actions";
+
+    var timestampButton = document.createElement("button");
+    timestampButton.type = "button";
+    timestampButton.className = "ghost timestamp-button";
+    if (typeof item.start === "number") {
+      timestampButton.hidden = false;
+      timestampButton.textContent = formatTime(item.start) + "부터 보기";
+      timestampButton.addEventListener("click", function () {
+        window.location.href = item.link + "&t=" + item.start + "s";
+      });
+    } else {
+      timestampButton.hidden = true;
+    }
+
+    var copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "ghost card-copy";
+    copyButton.textContent = "링크와 메모 복사";
+    copyButton.addEventListener("click", function () {
+      handleCardCopy(card, item);
+    });
+
+    actions.appendChild(timestampButton);
+    actions.appendChild(copyButton);
+    card.appendChild(actions);
+
+    var copied = document.createElement("p");
+    copied.className = "copied card-copied";
+    copied.setAttribute("role", "status");
+    copied.setAttribute("aria-live", "polite");
+    card.appendChild(copied);
+
+    var cells = document.createElement("div");
+    cells.className = "card-cells";
+
+    function addCell(labelText, valueNode) {
+      var cell = document.createElement("div");
+      cell.className = "cell";
+      var label = document.createElement("span");
+      label.className = "cell-label";
+      label.textContent = labelText;
+      cell.appendChild(label);
+      if (valueNode) {
+        cell.appendChild(valueNode);
+      }
+      cells.appendChild(cell);
+      return cell;
+    }
+
+    var matchedList = document.createElement("span");
+    matchedList.className = "chips";
+    matched.forEach(function (word) {
+      var chip = document.createElement("span");
+      chip.textContent = word;
+      matchedList.appendChild(chip);
+    });
+    addCell("일치한 단어", matchedList);
+
+    var fileName = document.createElement("code");
+    fileName.className = "card-file-name";
+    fileName.textContent = item.scene + "_" + item.mood + "_" + referenceNumber(item);
+    addCell("제안 파일 이름", fileName);
+
+    var folderName = document.createElement("code");
+    folderName.className = "card-folder-name";
+    folderName.textContent = item.scene;
+    addCell("제안 폴더 이름", folderName);
+
+    card.appendChild(cells);
+
+    return card;
+  }
+
+  function renderResults(results, missing) {
+    clearResult();
+    cardEl.className = "legacy-card";
+
+    var grid = document.createElement("div");
+    grid.className = "results-grid";
+    results.forEach(function (result) {
+      grid.appendChild(createResultCard(result.item, result.matched));
+    });
+
+    resultsEl.appendChild(grid);
+    resultsEl.hidden = false;
+    showMissing(missing);
+  }
+
+  function search(query) {
+    copiedEl.textContent = "";
+
+    var keywords = query.split(",").map(function (part) {
+      return part.trim();
+    }).filter(function (part) {
+      return part !== "";
+    });
+
+    if (keywords.length === 0) {
+      clearResult();
+      showMessage("장면을 입력해 주세요", true);
+      return;
+    }
+
+    var selections = keywords.map(function (keyword) {
+      return findBest(keyword);
+    });
+
+    var missing = [];
+    var results = [];
+
+    selections.forEach(function (selection, index) {
+      var keyword = keywords[index];
+
+      if (!selection.item || selection.score === 0) {
+        if (missing.indexOf(keyword) === -1) {
+          missing.push(keyword);
+        }
+        return;
+      }
+
+      var existing = null;
+      for (var i = 0; i < results.length; i += 1) {
+        if (results[i].item.id === selection.item.id) {
+          existing = results[i];
+          break;
+        }
+      }
+
+      if (existing) {
+        selection.matched.forEach(function (word) {
+          if (existing.matched.indexOf(word) === -1) {
+            existing.matched.push(word);
+          }
+        });
+      } else {
+        results.push({ item: selection.item, matched: selection.matched.slice() });
+      }
+    });
+
+    if (results.length === 0) {
+      clearResult();
+      showMessage("맞는 레퍼런스가 없습니다", true);
+      return;
+    }
+
+    if (results.length === 1) {
+      clearResult();
+      makeCard(results[0].item, results[0].matched);
+      showMissing(missing);
+      showMessage("가장 잘 맞는 레퍼런스 1건을 골랐어요.");
+      return;
+    }
+
+    renderResults(results, missing);
+    showMessage("레퍼런스 " + results.length + "건을 찾았어요.");
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    search(input.value);
+  });
+
+  newButton.addEventListener("click", function () {
+    clearResult();
+    input.value = "";
+    showMessage("찾고 싶은 장면을 입력해 보세요");
+    input.focus();
+  });
+
+  Array.prototype.forEach.call(exampleButtons, function (button) {
+    button.addEventListener("click", function () {
+      input.value = button.getAttribute("data-query");
+      search(input.value);
+      input.focus();
+    });
+  });
+
+  window.__referenceCardCopyResult = function (ok) {
+    if (activeCopyCard) {
+      setCopied(activeCopyCard, ok);
+    }
+  };
+
+  var copyHandler = window.webkit && window.webkit.messageHandlers ? window.webkit.messageHandlers.referenceCard : null;
+
+  copyButton.addEventListener("click", function () {
+    if (!current) {
+      copiedEl.textContent = "먼저 장면을 입력해 카드를 만들어 주세요.";
+      return;
+    }
+    handleCardCopy(cardEl, current);
+  });
+
+  timestampButton.addEventListener("click", function () {
+    if (!current || typeof current.start !== "number") {
+      return;
+    }
+    window.location.href = current.link + "&t=" + current.start + "s";
+  });
+
+  function legacyCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    if (ok) {
+      done(true);
+    } else {
+      done(false);
+    }
+  }
+</script>
+</body>
+</html>

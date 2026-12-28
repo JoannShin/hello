@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카드 짝 맞추기</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 3vh, 28px);
+    padding: clamp(18px, 4vw, 40px);
+    background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #eef0e9 45%, #e2e6d9 100%);
+    color: #1d2a24;
+    font-family: "Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: clamp(10px, 2.5vh, 20px);
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.3rem, 4.5vw, 1.8rem);
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: clamp(0.8rem, 2.6vw, 0.95rem);
+    color: #5b6860;
+  }
+
+  .status {
+    margin: 10px 0 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    font-size: clamp(0.85rem, 2.8vw, 1rem);
+    font-variant-numeric: tabular-nums;
+    color: #33413a;
+  }
+
+  .status .sep {
+    color: #8b968e;
+  }
+
+  .record {
+    margin: 8px 0 0;
+    font-size: clamp(0.8rem, 2.6vw, 0.92rem);
+    color: #2f6f5e;
+  }
+
+  .record[hidden] {
+    display: none;
+  }
+
+  .restart {
+    margin-top: 12px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #2f6f5e;
+    color: #ffffff;
+    font: inherit;
+    font-size: clamp(0.85rem, 2.6vw, 0.95rem);
+    cursor: pointer;
+  }
+
+  .restart:hover {
+    background: #275c4c;
+  }
+
+  .restart:focus-visible {
+    outline: 3px solid #2f6f5e;
+    outline-offset: 3px;
+  }
+
+  .board {
+    width: min(100%, 560px);
+    width: min(100%, 560px, clamp(240px, calc((100dvh - 240px) * 0.75), 560px));
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 2.4vw, 14px);
+  }
+
+  .card {
+    aspect-ratio: 3 / 4;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    container-type: inline-size;
+    perspective: 800px;
+  }
+
+  .card:focus-visible {
+    outline: 3px solid #2f6f5e;
+    outline-offset: 3px;
+    border-radius: clamp(8px, 2.2vw, 14px);
+  }
+
+  .card.is-matched {
+    animation: card-match 0.45s ease;
+  }
+
+  .card.is-wrong {
+    animation: card-wrong 0.4s ease;
+  }
+
+  .card-inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.35s ease;
+  }
+
+  .card.is-flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: clamp(8px, 2.2vw, 14px);
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .card-back {
+    background:
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.09) 0 6px, rgba(255, 255, 255, 0) 6px 14px),
+      linear-gradient(150deg, #3b8370 0%, #245446 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 6px 14px rgba(24, 48, 38, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: clamp(1rem, 5vw, 1.5rem);
+  }
+
+  .card-front {
+    transform: rotateY(180deg);
+    background: #fffdf7;
+    border: 1px solid rgba(29, 42, 36, 0.1);
+    box-shadow: 0 6px 14px rgba(24, 48, 38, 0.12), inset 0 1px 0 #ffffff;
+  }
+
+  .emoji {
+    font-size: clamp(1.8rem, 13vw, 3.2rem);
+    font-size: 42cqw;
+    line-height: 1;
+    user-select: none;
+  }
+
+  @keyframes card-match {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes card-wrong {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-inner {
+      transition: none;
+    }
+
+    .card.is-matched,
+    .card.is-wrong {
+      animation: none;
+    }
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(18, 32, 25, 0.45);
+  }
+
+  .overlay[hidden] {
+    display: none;
+  }
+
+  .result {
+    width: min(360px, 100%);
+    padding: clamp(24px, 5vw, 34px);
+    border-radius: 20px;
+    background: #fffdf7;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(12, 26, 20, 0.32);
+  }
+
+  .result h2 {
+    margin: 0 0 10px;
+    font-size: clamp(1.3rem, 4.4vw, 1.7rem);
+    letter-spacing: -0.02em;
+  }
+
+  .result .stats {
+    margin: 0;
+    font-size: clamp(1rem, 3.4vw, 1.15rem);
+    font-variant-numeric: tabular-nums;
+    color: #1d2a24;
+  }
+
+  .result .note {
+    min-height: 1.4em;
+    margin: 10px 0 0;
+    font-size: clamp(0.85rem, 2.8vw, 0.95rem);
+    color: #2f6f5e;
+  }
+
+  .result .restart {
+    margin-top: 18px;
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>카드 짝 맞추기</h1>
+      <p class="subtitle">같은 과일 두 장을 찾아 보세요 · 16장, 8쌍</p>
+      <p class="status">
+        <span id="moves">이동 0회</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span id="time">0:00</span>
+      </p>
+      <p class="record" id="record" hidden></p>
+      <button type="button" class="restart" data-restart>다시 시작</button>
+    </header>
+
+    <section class="board" id="board" aria-label="카드 16장"></section>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <h2 id="resultTitle">다 맞혔어요!</h2>
+      <p class="stats" id="resultStats"></p>
+      <p class="note" id="resultNote"></p>
+      <button type="button" class="restart" data-restart>다시 시작</button>
+    </div>
+  </div>
+
+  <script>
+    const FRUITS = ["🍎", "🍌", "🍇", "🍓", "🍑", "🍍", "🍒", "🥝"];
+    const TOTAL_PAIRS = FRUITS.length;
+    const STORAGE_KEY = "card-match-best-moves";
+    const FLIP_BACK_DELAY = 800;
+
+    const board = document.getElementById("board");
+    const movesEl = document.getElementById("moves");
+    const timeEl = document.getElementById("time");
+    const recordEl = document.getElementById("record");
+    const overlay = document.getElementById("overlay");
+    const resultStats = document.getElementById("resultStats");
+    const resultNote = document.getElementById("resultNote");
+
+    let firstCard = null;
+    let lockBoard = false;
+    let moves = 0;
+    let matchedPairs = 0;
+    let startedAt = null;
+    let timerId = null;
+    let flipBackId = null;
+    let finished = false;
+    let audioContext = null;
+
+    function shuffle(items) {
+      for (let i = items.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return items;
+    }
+
+    function formatTime(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const minutes = Math.floor(total / 60);
+      const seconds = total % 60;
+      return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    }
+
+    function getBestMoves() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const value = raw === null ? null : Number(raw);
+        return Number.isFinite(value) && value > 0 ? value : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function saveBestMoves(value) {
+      try {
+        localStorage.setItem(STORAGE_KEY, String(value));
+      } catch (error) {
+        return;
+      }
+    }
+
+    function updateRecord() {
+      const best = getBestMoves();
+      if (best === null) {
+        recordEl.hidden = true;
+        recordEl.textContent = "";
+        return;
+      }
+      recordEl.hidden = false;
+      recordEl.textContent = "최고 기록 " + best + "회";
+    }
+
+    function getAudioContext() {
+      if (!audioContext) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        audioContext = new AudioCtor();
+      }
+      return audioContext;
+    }
+
+    async function unlockAudio() {
+      const context = getAudioContext();
+      if (!context) return null;
+      if (context.state === "suspended") {
+        try {
+          await context.resume();
+        } catch (error) {
+          return context;
+        }
+      }
+      return context;
+    }
+
+    function playTone(context, start, duration, frequency, type, peak) {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(peak, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.02);
+    }
+
+    async function playFlipSound() {
+      const context = await unlockAudio();
+      if (!context) return;
+      playTone(context, context.currentTime + 0.02, 0.1, 740, "triangle", 0.12);
+    }
+
+    async function playMatchSound() {
+      const context = await unlockAudio();
+      if (!context) return;
+      const start = context.currentTime + 0.02;
+      playTone(context, start, 0.18, 784, "sine", 0.14);
+      playTone(context, start + 0.09, 0.26, 1046, "sine", 0.14);
+    }
+
+    async function playMismatchSound() {
+      const context = await unlockAudio();
+      if (!context) return;
+      playTone(context, context.currentTime + 0.02, 0.26, 170, "sawtooth", 0.1);
+    }
+
+    function startTimer() {
+      startedAt = Date.now();
+      timeEl.textContent = formatTime(0);
+      timerId = window.setInterval(() => {
+        timeEl.textContent = formatTime(Date.now() - startedAt);
+      }, 200);
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+      if (startedAt !== null) {
+        timeEl.textContent = formatTime(Date.now() - startedAt);
+      }
+    }
+
+    function createCard(fruit) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "card";
+      card.dataset.fruit = fruit;
+      card.setAttribute("aria-label", "카드, 뒷면");
+
+      const inner = document.createElement("span");
+      inner.className = "card-inner";
+
+      const back = document.createElement("span");
+      back.className = "card-face card-back";
+      back.textContent = "?";
+
+      const front = document.createElement("span");
+      front.className = "card-face card-front";
+      const emoji = document.createElement("span");
+      emoji.className = "emoji";
+      emoji.textContent = fruit;
+      front.appendChild(emoji);
+
+      inner.append(back, front);
+      card.appendChild(inner);
+      card.addEventListener("click", () => flip(card));
+      return card;
+    }
+
+    function buildBoard() {
+      board.replaceChildren();
+      shuffle([...FRUITS, ...FRUITS]).forEach((fruit) => {
+        board.appendChild(createCard(fruit));
+      });
+    }
+
+    function newGame() {
+      if (flipBackId !== null) {
+        window.clearTimeout(flipBackId);
+        flipBackId = null;
+      }
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+      firstCard = null;
+      lockBoard = false;
+      moves = 0;
+      matchedPairs = 0;
+      startedAt = null;
+      finished = false;
+      movesEl.textContent = "이동 0회";
+      timeEl.textContent = "0:00";
+      overlay.hidden = true;
+      buildBoard();
+    }
+
+    function finishGame() {
+      finished = true;
+      const elapsed = startedAt === null ? 0 : Date.now() - startedAt;
+      stopTimer();
+
+      const best = getBestMoves();
+      let note = "";
+
+      if (best === null || moves < best) {
+        saveBestMoves(moves);
+        note = "새 최고 기록이에요!";
+        updateRecord();
+      } else {
+        note = "최고 기록 " + best + "회";
+      }
+
+      resultStats.textContent = "이동 " + moves + "회 · " + formatTime(elapsed);
+      resultNote.textContent = note;
+      overlay.hidden = false;
+    }
+
+    function flip(card) {
+      if (finished || lockBoard) return;
+      if (card.classList.contains("is-flipped")) return;
+      if (card.classList.contains("is-matched")) return;
+
+      card.classList.add("is-flipped");
+      card.setAttribute("aria-label", "카드, " + card.dataset.fruit);
+      playFlipSound();
+
+      if (!firstCard) {
+        if (startedAt === null) startTimer();
+        firstCard = card;
+        return;
+      }
+
+      moves += 1;
+      movesEl.textContent = "이동 " + moves + "회";
+
+      if (firstCard.dataset.fruit === card.dataset.fruit) {
+        firstCard.classList.add("is-matched");
+        card.classList.add("is-matched");
+        firstCard = null;
+        matchedPairs += 1;
+        playMatchSound();
+        if (matchedPairs === TOTAL_PAIRS) finishGame();
+        return;
+      }
+
+      const previous = firstCard;
+      previous.classList.add("is-wrong");
+      card.classList.add("is-wrong");
+      firstCard = null;
+      lockBoard = true;
+      playMismatchSound();
+
+      flipBackId = window.setTimeout(() => {
+        previous.classList.remove("is-flipped");
+        card.classList.remove("is-flipped");
+        previous.classList.remove("is-wrong");
+        card.classList.remove("is-wrong");
+        previous.setAttribute("aria-label", "카드, 뒷면");
+        card.setAttribute("aria-label", "카드, 뒷면");
+        lockBoard = false;
+        flipBackId = null;
+      }, FLIP_BACK_DELAY);
+    }
+
+    document.querySelectorAll("[data-restart]").forEach((button) => {
+      button.addEventListener("click", newGame);
+    });
+
+    window.addEventListener(
+      "pointerdown",
+      () => {
+        getAudioContext();
+      },
+      { once: true, passive: true }
+    );
+
+    updateRecord();
+    buildBoard();
+  </script>
+</body>
+</html>

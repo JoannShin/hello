@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "PICKUT 피컷 저장",
+  "version": "1.0.0",
+  "description": "보고 있던 유튜브·비메오 장면을 내 PICKUT에 저장합니다.",
+  "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAztqzdXkhBWSsesvevzQ1Ch5PhTUX76vpuSGbf32O59U3v6O4gACg5Q9eYdSKubf3jOkwn1cNrlLN/51gDTLnEqVImorVJZdpOem7lB5Z1uad7FYP3PKmXEvWSPM4FKk96SN3ro50GhBWJ3tLeKhlukv8WEvqBJZV5Kw4OTttItGjgij3VtGxX3blHPDQRDOUnVjOTJ75+SWbfLNEbtL/k7WKYfJ9ZqakQSgDQ+xVT//vb1BV4pZE39cy8a2RzBp8jmLeCsN7iRmo6UKYhoV5h2gBR6J8mhFiSF3GrrDdwLy+DDy4RmQsCJmV71EnCBsYte4iHP5EKgc0WlvRANrtDwIDAQAB",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1:4777/*"],
+  "action": { "default_popup": "popup.html", "default_title": "이 장면을 PICKUT에 저장" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+P" } } },
+  "icons": { "48": "icon48.png", "128": "icon128.png" }
+}

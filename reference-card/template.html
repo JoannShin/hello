@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스 카드</title>
+<style>
+  :root {
+    --ink: #1b1b1f;
+    --muted: #5c5f66;
+    --line: #d8d9dd;
+    --paper: #ffffff;
+    --accent: #0064ff;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 2rem 1rem 4rem;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+  }
+
+  .page { max-width: 46rem; margin: 0 auto; }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.4rem;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .row:first-child { border-top: 0; padding-top: 0; }
+
+  .row dt { color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+  .row dd { margin: 0; }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags li {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .memo {
+    margin: 1rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  a { color: var(--accent); }
+
+  @media (max-width: 26rem) {
+    .row { grid-template-columns: 1fr; gap: 0.15rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="eyebrow">레퍼런스 카드</p>
+  <h1>[가상] 비 오는 골목 네온 간판</h1>
+
+  <div class="card">
+    <dl class="row">
+      <dt>입력</dt>
+      <dd>비 오는 골목, 네온 반사</dd>
+    </dl>
+
+    <dl class="row">
+      <dt>출처</dt>
+      <dd>가상 스튜디오 블루룸</dd>
+    </dl>
+
+    <dl class="row">
+      <dt>링크</dt>
+      <dd><a href="https://example.com/ref-01">https://example.com/ref-01</a></dd>
+    </dl>
+
+    <dl class="row">
+      <dt>원본 이름</dt>
+      <dd>[가상] 비 오는 골목 네온 간판</dd>
+    </dl>
+
+    <ul class="tags">
+      <li>비 오는 밤</li>
+      <li>골목</li>
+      <li>네온</li>
+      <li>반사</li>
+      <li>젖은 아스팔트</li>
+    </ul>
+
+    <p class="memo">젖은 골목 바닥에 네온 빛이 반사되고, 늦은 밤 광고 촬영에 쓰기 좋은 장면이에요.</p>
+  </div>
+</main>
+</body>
+</html>

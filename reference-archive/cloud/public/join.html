@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PICKUT 가입</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body class="site">
+<header class="top"><a href="/" class="brand"><img src="/logo.svg" alt="" width="34" height="34">PICKUT</a><a class="btn" href="/app">로그인</a></header>
+<main class="narrow">
+  <form id="join" class="fields panel" hidden>
+    <h1 id="join-title">PICKUT 시작하기</h1>
+    <label>이메일 <input id="join-email" type="email" readonly autocomplete="username"></label>
+    <label class="only-join">활동 이름 (다른 사람에게 보여요) <input name="name" required maxlength="20" autocomplete="nickname"></label>
+    <label>비밀번호 (10자 이상) <input name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password"></label>
+    <label class="check only-join"><input type="checkbox" name="agree" required> <span>만 14세 이상이고, <a href="/terms" target="_blank">이용약관</a>과 <a href="/privacy" target="_blank">개인정보 처리방침</a>에 동의해요.</span></label>
+    <p class="error" role="alert"></p>
+    <button type="submit" class="solid">시작하기</button>
+  </form>
+  <div id="join-bad" class="panel" role="alert" hidden></div>
+</main>
+<footer class="foot"><p data-operator></p><nav aria-label="약속"><a href="/terms">이용약관</a><a href="/privacy">개인정보 처리방침</a><a data-contact hidden>문의</a></nav></footer>
+<p id="toast" role="status" aria-live="polite" popover="manual"></p>
+<script type="module" src="/site.js"></script>
+</body>
+</html>

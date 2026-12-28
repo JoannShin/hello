@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이번 주 점심 메뉴 후보</title>
+<style>
+  :root {
+    --ink: #1f2430;
+    --muted: #5b6472;
+    --line: #d9dde5;
+    --accent: #1f6feb;
+    --accent-soft: #eaf1fe;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 40px 20px;
+    background: #f6f7f9;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+
+  .card {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 36px 28px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(20, 25, 40, 0.06);
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    line-height: 1.35;
+  }
+
+  .period {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0 0 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  th,
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: var(--accent-soft);
+    color: #15489f;
+    font-weight: 700;
+    font-size: 14px;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  tbody tr:nth-child(even) {
+    background: #fbfcfe;
+  }
+
+  tbody tr:hover {
+    background: #f0f5fe;
+  }
+
+  td.day {
+    width: 90px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  td.menu {
+    width: 130px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  footer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>이번 주 점심 메뉴 후보</h1>
+    <p class="period">2026년 12월 21일 월요일 ~ 12월 25일 금요일</p>
+
+    <table>
+      <caption>요일별 점심 메뉴 후보 5가지</caption>
+      <thead>
+        <tr>
+          <th scope="col">요일</th>
+          <th scope="col">메뉴 후보</th>
+          <th scope="col">특징</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="day">월요일</td>
+          <td class="menu">김치찌개</td>
+          <td>돼지고기 넣은 김치찌개로 든든한 한 끼</td>
+        </tr>
+        <tr>
+          <td class="day">화요일</td>
+          <td class="menu">돈까스</td>
+          <td>바삭한 돈까스와 된장국, 인기 메뉴</td>
+        </tr>
+        <tr>
+          <td class="day">수요일</td>
+          <td class="menu">비빔밥</td>
+          <td>나물밥에 고추장, 가볍게 먹기 좋음</td>
+        </tr>
+        <tr>
+          <td class="day">목요일</td>
+          <td class="menu">짜장면</td>
+          <td>간단하게 해결 가능한 식사</td>
+        </tr>
+        <tr>
+          <td class="day">금요일</td>
+          <td class="menu">순두부찌개</td>
+          <td>매콤한 순두부와 달걀, 마무리 메뉴</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer>※ 특별한 선호나 예산 조건이 있으면 알려 주시면 그에 맞춰 바꿔 드릴게요.</footer>
+  </main>
+</body>
+</html>

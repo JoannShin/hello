@@ -1,0 +1,24 @@
+# 온라인 서비스를 Fly.io 도쿄 서버에 올리는 설정. app 이름은 올릴 때 정한다.
+app = "pickut"
+primary_region = "nrt"
+
+[env]
+  CLIENT_IP_HEADER = "fly-client-ip"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/health"
+
+[[mounts]]
+  source = "pickut_data"
+  destination = "/data"
+  snapshot_retention = 5

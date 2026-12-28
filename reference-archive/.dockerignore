@@ -1,0 +1,6 @@
+*
+!cloud
+cloud/data
+cloud/dist
+!lib
+!public

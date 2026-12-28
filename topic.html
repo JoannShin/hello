@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주제 페이지: 레퍼런스 아카이브 자동 정리</title>
+<style>
+  :root {
+    --white: #ffffff;
+    --black: #000000;
+    --blue: #0064ff;
+    --muted: rgba(0, 0, 0, 0.68);
+    --line: rgba(0, 0, 0, 0.28);
+    --line-strong: rgba(0, 0, 0, 0.72);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--white);
+    color: var(--black);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  a { color: inherit; }
+
+  .page {
+    max-width: 74rem;
+    margin: 0 auto;
+    padding: 0 0 4rem;
+  }
+
+  .topline {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line-strong);
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .topline p { margin: 0; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: 2rem;
+    align-items: end;
+    padding: 3rem 0 2.25rem;
+    border-bottom: 4px solid var(--black);
+  }
+
+  .hero-main { min-width: 0; }
+
+  .eyebrow {
+    margin: 0 0 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--blue);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.1rem, 5.2vw, 4.2rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+  }
+
+  .summary {
+    margin: 1.5rem 0 0;
+    padding: 1.1rem 1.25rem;
+    background: var(--black);
+    color: var(--white);
+    font-size: clamp(1rem, 1.7vw, 1.18rem);
+    line-height: 1.7;
+  }
+
+  .summary strong {
+    color: var(--white);
+    font-weight: 800;
+  }
+
+  .summary p { margin: 0; }
+  .summary p + p { margin-top: 0.35rem; }
+
+  .hero-aside {
+    padding-bottom: 0.35rem;
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .hero-aside p { margin: 0 0 0.9rem; }
+
+  .hero-aside p:last-child { margin-bottom: 0; }
+
+  .key-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+  }
+
+  .key {
+    min-height: 8.5rem;
+    padding: 1.1rem 1.1rem 1.2rem;
+    border-right: 1px solid var(--line);
+  }
+
+  .key:last-child { border-right: 0; }
+
+  .key-label {
+    display: block;
+    margin-bottom: 0.7rem;
+    color: var(--blue);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .key-value {
+    display: block;
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .key-note {
+    display: block;
+    margin-top: 0.45rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 2rem;
+  }
+
+  .rail {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
+
+  .rail-title {
+    margin: 0 0 0.8rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--black);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .rail ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.86rem;
+  }
+
+  .rail li { margin: 0; }
+
+  .rail a {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .rail a:hover,
+  .rail a:focus-visible {
+    color: var(--blue);
+  }
+
+  .rail .num {
+    color: var(--blue);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .content { min-width: 0; }
+
+  .section {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.9rem 0 2.1rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .section:first-child { border-top: 0; padding-top: 0.5rem; }
+
+  .section-no {
+    color: var(--blue);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section h2 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.35rem, 2.4vw, 2rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .section h2 span {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .section p { margin: 0 0 0.7rem; }
+
+  .section p:last-child { margin-bottom: 0; }
+
+  .section ul {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .section li {
+    position: relative;
+    margin: 0 0 0.5rem;
+    padding-left: 1rem;
+  }
+
+  .section li:last-child { margin-bottom: 0; }
+
+  .section li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--blue);
+  }
+
+  .section li strong { font-weight: 800; }
+
+  .tag {
+    display: inline-block;
+    margin: 0 0.35rem 0.2rem 0;
+    padding: 0.12rem 0.45rem;
+    border: 1px solid var(--black);
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .tag-blue {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: var(--white);
+  }
+
+  .tag-outline {
+    background: var(--white);
+    color: var(--black);
+  }
+
+  .table-wrap {
+    margin: 1rem 0 0;
+    overflow-x: auto;
+    border: 1px solid var(--black);
+  }
+
+  table {
+    width: 100%;
+    min-width: 44rem;
+    border-collapse: collapse;
+    background: var(--white);
+    font-size: 0.92rem;
+  }
+
+  caption {
+    caption-side: top;
+    padding: 0.8rem 0.9rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-align: left;
+  }
+
+  th, td {
+    padding: 0.75rem 0.8rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: var(--black);
+    color: var(--white);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    border-bottom: 0;
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+
+  tbody tr:nth-child(even) { background: var(--white); }
+
+  td.target { font-weight: 700; }
+
+  .note {
+    margin: 0.8rem 0 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.6;
+  }
+
+  .footer {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 4px solid var(--black);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .footer p { margin: 0; }
+
+  @media (max-width: 62rem) {
+    .layout { grid-template-columns: 1fr; gap: 1rem; }
+    .rail { position: static; }
+    .rail ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1rem;
+    }
+    .rail li { width: 50%; }
+    .rail a { border-bottom: 0; padding: 0.2rem 0; }
+  }
+
+  @media (max-width: 48rem) {
+    .topline { font-size: 0.68rem; }
+    .hero { grid-template-columns: 1fr; gap: 1.2rem; padding: 2rem 0 1.5rem; }
+    .hero-aside { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .key-strip { grid-template-columns: 1fr 1fr; }
+    .key { border-bottom: 1px solid var(--line); }
+    .key:nth-child(2) { border-right: 0; }
+    .key:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .key:nth-child(odd) { border-right: 0; }
+    .key:nth-child(n+3) { border-bottom: 0; }
+    .section { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.8rem; }
+    .hero-aside { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 30rem) {
+    .page { padding: 0 0 3rem; }
+    .key-strip { grid-template-columns: 1fr; }
+    .key { border-right: 0; }
+    .rail li { width: 100%; }
+    .section { grid-template-columns: 1fr; gap: 0.4rem; }
+    .section-no { margin-top: 0.5rem; }
+    .hero-aside { grid-template-columns: 1fr; }
+    .footer { flex-direction: column; gap: 0.4rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="topline">
+    <p>주제 페이지</p>
+    <p>2026. 12. 22</p>
+    <p>1/1</p>
+  </div>
+
+  <header class="hero">
+    <div class="hero-main">
+      <p class="eyebrow">Topic Note</p>
+      <h1>레퍼런스 아카이브<br>자동 정리</h1>
+      <p>장면 키워드나 설명 1건을 넣으면 레퍼런스 카드 1장과 영상 원본 이름을 그대로 보여 준다</p>
+      <div class="summary">
+        <p><strong>핵심 지표</strong></p>
+        <p>1. 재검색 시간: 약 30분 → 약 15분(지금 값의 절반)</p>
+        <p>2. 카드 정보의 정확성: 10건 중 2건 → 10건 중 9건 이상</p>
+        <p>3. 원본 이름 유지: 아직 → 10건 중 9건 이상</p>
+      </div>
+    </div>
+    <aside class="hero-aside">
+      <p><strong>이번 주 범위</strong><br>카드 1장 제작만 해당 / 자동 다운로드·4K 변환·폴더 정리·컷 선택은 다음 단계</p>
+      <p><strong>사용자</strong><br>광고 연출가 신채현 1명 / 이번 주 본인 1명</p>
+    </aside>
+  </header>
+
+  <section class="key-strip" aria-label="핵심 요약">
+    <div class="key">
+      <span class="key-label">01 입력</span>
+      <span class="key-value">키워드나 설명 1건</span>
+      <span class="key-note">원하는 장면의 자유 설명</span>
+    </div>
+    <div class="key">
+      <span class="key-label">02 출력</span>
+      <span class="key-value">레퍼런스 카드 1장 + 영상 원본 이름</span>
+      <span class="key-note">제목·출처·링크·태그·메모 + 영상 원본 이름을 그대로 보여 준다</span>
+    </div>
+    <div class="key">
+      <span class="key-label">03 캡처</span>
+      <span class="key-value">필요한 구간만 수동 캡처</span>
+      <span class="key-note">4K 자동 다운로드 대신 필요한 구간 수동 캡처</span>
+    </div>
+    <div class="key">
+      <span class="key-label">04 제약</span>
+      <span class="key-value">개인 참조용·재배포 없음</span>
+      <span class="key-note">공유·업로드·기술 보호조치 우회 금지</span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="rail" aria-label="목차">
+      <p class="rail-title">목차</p>
+      <ol>
+        <li><a href="#user"><span class="num">01</span> 사용자</a></li>
+        <li><a href="#purpose"><span class="num">02</span> 목적</a></li>
+        <li><a href="#input"><span class="num">03</span> 입력</a></li>
+        <li><a href="#output"><span class="num">04</span> 출력</a></li>
+        <li><a href="#constraints"><span class="num">05</span> 제약조건</a></li>
+        <li><a href="#criteria"><span class="num">06</span> 성공 기준</a></li>
+        <li><a href="#out-of-scope"><span class="num">07</span> 제외 범위</a></li>
+      </ol>
+    </aside>
+
+    <div class="content">
+      <section class="section" id="user">
+        <p class="section-no">01</p>
+        <div>
+          <h2>사용자 <span>누가 쓰는지</span></h2>
+          <ul>
+            <li><strong>기준:</strong> 광고 연출가 신채현 1명 / 이번 주 범위: 본인 1명</li>
+            <li>현재: 본인 1명 / 확장: 회사 단위 아카이빙 센터 → 현업자 커뮤니티</li>
+            <li>화면 캡처: 본인 직접</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="purpose">
+        <p class="section-no">02</p>
+        <div>
+          <h2>목적 <span>무엇을 줄이거나 높이려는지</span></h2>
+          <p>레퍼런스 검색·카드 확인 시간 절감 / 찾기 쉬운 아카이브의 첫 단계</p>
+          <p>목표 절감: 하루 1시간(현재 4~5시간의 약 20~25%) / <span class="tag tag-outline">가정</span>·미확정</p>
+        </div>
+      </section>
+
+      <section class="section" id="input">
+        <p class="section-no">03</p>
+        <div>
+          <h2>입력 <span>무엇이·어디서·어떤 형식으로 들어오는지</span></h2>
+          <ul>
+            <li><strong>무엇이:</strong> 원하는 장면의 키워드·설명 1건</li>
+            <li><strong>어디서:</strong> 직접 입력 또는 레퍼런스 링크·URL 파일</li>
+            <li><strong>어떤 형식:</strong> 직접 입력 기본 / 링크·URL 파일 추가 / 그 외 형식: 이번 주에는 받지 않음</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="output">
+        <p class="section-no">04</p>
+        <div>
+          <h2>출력 <span>무엇을·어떤 형식으로·누구에게 내는지</span></h2>
+          <ul>
+            <li><strong>무엇을:</strong> 입력 1건 → 결과 화면 1장에 레퍼런스 카드 1장과 영상 원본 이름을 그대로 보여 주는 화면 / 영상 파일 자동 수신 없음 / 필요한 구간은 사용자 수동 짧은 캡처(클립·스틸)</li>
+            <li>검색 메타데이터: 제목·출처·링크+태그·메모 / 파일·폴더 이름: 영상 원본 이름을 그대로 보여 준다</li>
+            <li><strong>어떤 형식:</strong> 레퍼런스 카드 1장 / 내보내기: 링크·메모 복사 제안 / 최종 확정: 확인 후</li>
+            <li><strong>누구에게:</strong> 이번 주 본인(신채현) 1명 / 확장 대상: 07에서 결정</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="constraints">
+        <p class="section-no">05</p>
+        <div>
+          <h2>제약조건 <span>쓸 수 없는 자료와 지켜야 할 것</span></h2>
+          <ul>
+            <li>기존 방식 유지 / 단계적 적용</li>
+            <li>자동 다운로드·4K 변환 없음 / 필요한 구간은 사용자 수동 짧은 캡처 / 다운로드 가능 여부·약관·저작권은 사람 확인 전 자동화 없음</li>
+            <li>캡처물: 개인 참조용 / 공유·업로드·배포 금지 / 출처 표시 / 기술 보호조치 우회 금지</li>
+            <li>개인정보·유료 콘텐츠: 공개 자료만 <span class="tag tag-outline">가정</span> / 이번 주 기준: 개인정보 입력·저장 없음 / 유료 콘텐츠: 권리 확인 전 사용 보류</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="criteria">
+        <p class="section-no">06</p>
+        <div>
+          <h2>성공 기준 <span>지표·지금 값·목표 값·재는 방법을 표로</span></h2>
+          <div class="table-wrap">
+            <table>
+              <caption>붙여넣은 입력 10건 기준 성공 기준</caption>
+              <thead>
+                <tr>
+                  <th scope="col">지표</th>
+                  <th scope="col">지금 값</th>
+                  <th scope="col">목표 값</th>
+                  <th scope="col">재는 방법</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>같은 레퍼런스를 다시 찾는 시간(재검색 시간)</td>
+                  <td>약 30분</td>
+                  <td class="target">지금 값의 절반(약 15분)</td>
+                  <td>같은 레퍼런스를 다시 찾는 시간을 잰다</td>
+                </tr>
+                <tr>
+                  <td>카드 정보의 정확성</td>
+                  <td>10건 중 2건</td>
+                  <td class="target">10건 중 9건 이상</td>
+                  <td>제목·출처·링크를 원본과 비교한다</td>
+                </tr>
+                <tr>
+                  <td>원본 이름 유지</td>
+                  <td>아직</td>
+                  <td class="target">10건 중 9건 이상</td>
+                  <td>원본 이름이 영상 제목과 같은지 센다</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">재검색 시간 절반은 가정이고, 10건 중 2건·9건 이상은 카드 정보 정확성의 이번 확인 기준이에요. 원본 이름 유지는 아직 재지 않았어요. 캡처 시간·화질 측정은 제외 범위에 적었어요.</p>
+        </div>
+      </section>
+
+      <section class="section" id="out-of-scope">
+        <p class="section-no">07</p>
+        <div>
+          <h2>제외 범위 <span>이번 주에 하지 않는 것</span></h2>
+          <ul>
+            <li>구독 결제·카드 관리 같은 이전 주제</li>
+            <li>영상 편집의 완성도와 색보정 같은 심화 작업</li>
+            <li>자동 다운로드·4K 변환·대량 캡처</li>
+            <li>캡처 시간·화질 측정</li>
+            <li>자동 다운로드의 약관·저작권 검토 확정, 여러 사람 협업</li>
+            <li>다음 단계로 미룸: 폴더 정리, 컷 선택</li>
+          </ul>
+          <p>확장 후보: 회사 단위 아카이빙 센터 / 현업자 커뮤니티 / 폴더 정리·컷 선택 / 권리 확인 후 4K 다운로드</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>초안 / 채울 수 있는 값: 근거와 함께 제안으로 채움 / 확정 불가 값: '아직'</p>
+    <p>2026. 12. 22</p>
+  </footer>
+</main>
+</body>
+</html>

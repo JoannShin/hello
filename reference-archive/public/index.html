@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PICKUT 피컷</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="side">
+  <button type="button" id="home" class="brand" aria-label="PICKUT 피컷, 처음 화면으로"><img src="logo.svg" alt="" width="34" height="34">PICKUT</button>
+  <div class="adders">
+    <button type="button" id="add-file" class="solid">영상 넣기</button>
+    <button type="button" id="add-link">링크 추가</button>
+    <button type="button" id="add-local">로컬 연결</button>
+  </div>
+  <nav id="nav" aria-label="메뉴"></nav>
+</aside>
+
+<main>
+  <form id="search" role="search">
+    <div class="seg" role="group" aria-label="무엇으로 찾을까요">
+      <button type="button" data-mode="scene">장면·키워드</button>
+      <button type="button" data-mode="copy">화면 속 카피</button>
+    </div>
+    <label class="sr" for="q">찾을 말</label>
+    <input id="q" type="search" autocomplete="off" autofocus>
+    <button type="submit" class="solid">검색</button>
+  </form>
+  <div id="common" class="chips" role="group" aria-label="자주 나온 키워드"></div>
+  <div class="page-top" id="page-top" hidden><h1 id="page-title"></h1><button type="button" id="edit-board">보드 편집</button><button type="button" id="edit-folder">폴더 설정</button></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="어디서 온 영상" id="kinds">
+      <button type="button" data-kind="">전체</button>
+      <button type="button" data-kind="youtube">유튜브</button>
+      <button type="button" data-kind="vimeo">비메오</button>
+      <button type="button" data-kind="file">내 파일</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </div>
+  <div id="notice" class="notice" hidden></div>
+  <div id="list"></div>
+</main>
+
+<dialog id="viewer" aria-labelledby="v-title">
+  <div class="v-head">
+    <div><h2 id="v-title"></h2><p class="meta" id="v-source"></p></div>
+    <div class="row-actions"><button type="button" id="v-share">피드에 올리기</button><button type="button" id="v-board">보드에 저장</button><button type="button" data-close class="close-x" aria-label="닫기" title="닫기">×</button></div>
+  </div>
+  <div class="v-body">
+    <section class="v-left">
+      <div id="player"></div>
+      <div id="v-spots"></div>
+      <div id="scan-bar" hidden>
+        <p id="scan-text" role="status"></p>
+        <div class="bar-line"><i id="scan-fill"></i></div>
+        <div class="row-actions"><button type="button" id="scan-stop">여기까지만 분석</button><button type="button" id="scan-cancel">그만두기</button></div>
+      </div>
+      <div class="row-actions v-tools">
+        <button type="button" id="scan" class="solid">재생하며 분석</button>
+        <button type="button" id="add-capture">캡처 넣기</button>
+        <button type="button" id="add-scene">장면 직접 적기</button>
+        <button type="button" id="re-analyze">다시 분석</button>
+        <button type="button" id="reveal">Finder에서 보기</button>
+        <a id="v-link" target="_blank" rel="noopener">원본 열기</a>
+      </div>
+      <form id="ref-form" class="fields">
+        <label>왜 저장했나요? <textarea id="v-why" rows="2" placeholder="예: 제품 등장 타이밍이 좋아서"></textarea></label>
+        <div class="row-actions"><button type="submit">저장 이유 저장</button><button type="button" id="del-ref" class="danger">영상 지우기</button></div>
+      </form>
+    </section>
+    <section class="v-right">
+      <div class="seg" role="group" aria-label="장면 보기 방식">
+        <button type="button" data-tab="cuts">장면별 보기</button>
+        <button type="button" data-tab="edit">키워드 고치기</button>
+      </div>
+      <div id="scene-panel"></div>
+    </section>
+  </div>
+</dialog>
+
+<div id="board-menu" popover aria-label="보드에 저장">
+  <div id="board-list"></div>
+  <form id="board-form"><label class="sr" for="board-name">새 보드 이름</label><input id="board-name" placeholder="새 보드 이름" maxlength="40" required autocomplete="off"><button type="submit">만들기</button></form>
+</div>
+
+<dialog id="link-dialog" class="small" aria-labelledby="l-title">
+  <form id="link-form" class="fields">
+    <h2 id="l-title">링크 추가</h2>
+    <label>유튜브나 비메오 링크 <input id="l-link" required placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
+    <label>왜 저장하나요? (안 적어도 돼요) <textarea id="l-why" rows="2"></textarea></label>
+    <p class="meta">제목과 채널은 자동으로 채워요. 영상은 내려받지 않으니, 장면은 캡처를 넣거나 직접 적어 주세요.</p>
+    <p class="error" role="alert"></p>
+    <div class="row-actions"><button type="submit" class="solid">추가</button><button type="button" data-close>취소</button></div>
+  </form>
+</dialog>
+
+<dialog id="capture-dialog" class="small" aria-labelledby="c-title">
+  <form id="capture-form" class="fields">
+    <h2 id="c-title">캡처의 시간 확인</h2>
+    <p class="meta">파일 이름이 00-16.png이면 0:16으로 채워져요.</p>
+    <div id="capture-rows"></div>
+    <p class="error" role="alert"></p>
+    <div class="row-actions"><button type="submit" class="solid">분석하기</button><button type="button" data-close>취소</button></div>
+  </form>
+</dialog>
+
+<input type="file" id="file" accept=".mp4,.mov,.m4v" multiple hidden>
+<input type="file" id="captures" accept=".png,.jpg,.jpeg,.heic,.webp,.tiff" multiple hidden>
+<input type="file" id="link-files" accept=".txt,.csv,.tsv" multiple hidden>
+<div id="drop" hidden>영상이나 링크 모음(txt, csv)을 놓아 주세요</div>
+<p id="toast" role="status" aria-live="polite" popover="manual"></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스 카드 시제품</title>
+<style>
+  :root { --accent: #0064ff; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 40px 24px 72px; }
+  h1 { font-size: 22px; line-height: 1.35; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 24px; font-size: 14px; color: #000; }
+  .search { display: flex; gap: 8px; }
+  .search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    padding: 12px 14px;
+    color: #000;
+    background: #fff;
+    border: 1px solid #000;
+    border-radius: 0;
+  }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .primary {
+    font: inherit;
+    padding: 12px 18px;
+    color: #fff;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 0;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .primary:hover { opacity: 0.88; }
+  .status { min-height: 24px; margin: 14px 0 0; font-size: 15px; }
+  .status.is-error { font-weight: 700; }
+  .card {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #000;
+  }
+  .card[hidden], .meta[hidden] { display: none; }
+  .card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    border: 1px solid #000;
+  }
+  .ref-id { font-size: 12px; color: #000; }
+  .card h2 { font-size: 19px; line-height: 1.4; margin: 0 0 14px; }
+  .row { display: flex; gap: 10px; margin: 0 0 10px; font-size: 14px; }
+  .row dt { flex: 0 0 88px; margin: 0; color: #000; }
+  .row dd { margin: 0; word-break: break-word; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .tags li { font-size: 13px; padding: 2px 8px; border: 1px solid #000; }
+  .memo { margin: 4px 0 0; white-space: pre-wrap; }
+  .meta { margin-top: 20px; border-top: 1px solid #000; padding-top: 14px; font-size: 14px; }
+  .meta .line { display: flex; gap: 10px; margin: 0 0 6px; }
+  .meta .label { flex: 0 0 150px; color: #000; }
+  .meta code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { font-size: 13px; padding: 2px 8px; border: 1px solid #000; }
+  .actions { margin-top: 16px; }
+  .ghost {
+    font: inherit;
+    padding: 10px 16px;
+    color: #000;
+    background: #fff;
+    border: 1px solid #000;
+    border-radius: 0;
+    cursor: pointer;
+  }
+  .ghost:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .copied { margin: 10px 0 0; font-size: 13px; color: #000; }
+  .note { margin: 28px 0 0; font-size: 12px; color: #000; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>레퍼런스 카드 시제품</h1>
+  <p class="sub">장면 키워드나 설명 1건을 넣으면 가상 레퍼런스 목록에서 가장 잘 맞는 1건을 카드 한 장으로 보여 줘요.</p>
+
+  <form id="search-form" class="search">
+    <label class="sr-only" for="scene-input">장면 입력</label>
+    <input id="scene-input" type="text" placeholder="예: 비 오는 골목, 네온 반사" autocomplete="off">
+    <button type="submit" class="primary">[카드 만들기]</button>
+  </form>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="card" class="card" hidden>
+    <div class="card-top">
+      <span class="badge">가상 레퍼런스</span>
+      <span id="ref-id" class="ref-id"></span>
+    </div>
+    <h2 id="card-title"></h2>
+    <dl class="row"><dt>출처</dt><dd id="card-source"></dd></dl>
+    <dl class="row"><dt>링크</dt><dd><a id="card-link" href="#" target="_blank" rel="noopener"></a></dd></dl>
+    <dl class="row"><dt>태그</dt><dd><ul id="card-tags" class="tags"></ul></dd></dl>
+    <dl class="row"><dt>메모</dt><dd id="card-memo" class="memo"></dd></dl>
+  </section>
+
+  <section id="meta" class="meta" hidden>
+    <div class="line"><span class="label">입력과 일치한 단어</span><span id="matched" class="chips"></span></div>
+    <div class="line"><span class="label">제안 파일 이름</span><code id="file-name"></code></div>
+    <div class="line"><span class="label">제안 폴더 이름</span><code id="folder-name"></code></div>
+  </section>
+
+  <div class="actions">
+    <button type="button" id="copy-button" class="ghost">[링크와 메모 복사]</button>
+    <p id="copied" class="copied" role="status" aria-live="polite"></p>
+  </div>
+
+  <p class="note">장면어는 입력한 장면 설명을 공백과 쉼표를 _로 바꾼 값이고, 번호는 이번 시제에서 만든 카드 순번이에요.</p>
+</main>
+
+<script>
+  var REFS = [
+    {
+      id: "ref-01",
+      title: "[가상] 비 오는 골목 네온 간판",
+      source: "가상 스튜디오 블루룸",
+      link: "https://example.com/ref-01",
+      tags: ["비 오는 밤", "골목", "네온", "반사", "젖은 아스팔트"],
+      memo: "젖은 골목 바닥에 네온 빛이 반사되고, 늦은 밤 광고 촬영에 쓰기 좋은 장면이에요."
+    },
+    {
+      id: "ref-02",
+      title: "[가상] 새벽 창고 물류 동선",
+      source: "가상 필름 아카이브 노스",
+      link: "https://example.com/ref-02",
+      tags: ["새벽", "창고", "물류", "형광등", "이동"],
+      memo: "형광등이 켜진 창고 바닥을 따라 사람 없이 이어지는 동선을 담았어요."
+    },
+    {
+      id: "ref-03",
+      title: "[가상] 여름 해변 수영장 물보라",
+      source: "가상 스톡 라이브러리 루프",
+      link: "https://example.com/ref-03",
+      tags: ["여름", "해변", "수영장", "물보라", "햇빛"],
+      memo: "물보라가 햇빛에 부서지는 순간을 짧게 잡았어요."
+    },
+    {
+      id: "ref-04",
+      title: "[가상] 도시 옥상 노을 타임랩스",
+      source: "가상 스튜디오 그레이브",
+      link: "https://example.com/ref-04",
+      tags: ["도시", "옥상", "노을", "타임랩스", "하늘"],
+      memo: "옥상에서 하늘이 천천히 붉어지는 변화를 이어 붙였어요."
+    },
+    {
+      id: "ref-05",
+      title: "[가상] 카페 창가 손 제스처",
+      source: "가상 필름 아카이브 이스트",
+      link: "https://example.com/ref-05",
+      tags: ["카페", "창가", "손", "커피", "대화"],
+      memo: "창가에서 컵을 만지는 손 동작만 가까이 잡았어요."
+    },
+    {
+      id: "ref-06",
+      title: "[가상] 숲길 새벽 안개 트래킹",
+      source: "가상 스튜디오 사우스",
+      link: "https://example.com/ref-06",
+      tags: ["숲", "새벽", "안개", "트래킹", "발소리"],
+      memo: "안개가 낀 숲길을 걷는 발소리 위주로 담았어요."
+    },
+    {
+      id: "ref-07",
+      title: "[가상] 스튜디오 제품 회전 샷",
+      source: "가상 스톡 라이브러리 웨스트",
+      link: "https://example.com/ref-07",
+      tags: ["스튜디오", "제품", "회전", "조명", "배경"],
+      memo: "무표정 배경 위에서 제품이 한 바퀴 도는 짧은 샷이에요."
+    },
+    {
+      id: "ref-08",
+      title: "[가상] 겨울 거리 김 서린 유리",
+      source: "가상 필름 아카이브 센트럴",
+      link: "https://example.com/ref-08",
+      tags: ["겨울", "거리", "김", "유리", "눈"],
+      memo: "유리에 김이 서린 채 바깥 불빛이 번지는 장면이에요."
+    },
+    {
+      id: "ref-09",
+      title: "[가상] 밤 도로 자동차 불빛 흐름",
+      source: "가상 스튜디오 블루룸",
+      link: "https://example.com/ref-09",
+      tags: ["밤", "도로", "자동차", "불빛", "흐름"],
+      memo: "밤 도로에 길게 늘어선 불빛의 흐름을 잡았어요."
+    },
+    {
+      id: "ref-10",
+      title: "[가상] 주방 재료 손질 클로즈업",
+      source: "가상 필름 아카이브 노스",
+      link: "https://example.com/ref-10",
+      tags: ["주방", "재료", "손질", "클로즈업", "도마"],
+      memo: "도마 위에서 재료를 다루는 손만 가까이 담았어요."
+    },
+    {
+      id: "ref-11",
+      title: "[가상] 공연장 조명 색 전환",
+      source: "가상 스튜디오 그레이브",
+      link: "https://example.com/ref-11",
+      tags: ["공연", "조명", "색", "무대", "전환"],
+      memo: "무대의 색이 한 번에 바뀌는 짧은 장면이에요."
+    },
+    {
+      id: "ref-12",
+      title: "[가상] 골목 가로등 아래 자전거",
+      source: "가상 스톡 라이브러리 루프",
+      link: "https://example.com/ref-12",
+      tags: ["골목", "가로등", "자전거", "밤", "그림자"],
+      memo: "가로등 아래 자전거가 그림자 쪽으로 지나가는 장면이에요."
+    }
+  ];
+
+  var form = document.getElementById("search-form");
+  var input = document.getElementById("scene-input");
+  var statusEl = document.getElementById("status");
+  var cardEl = document.getElementById("card");
+  var metaEl = document.getElementById("meta");
+  var refIdEl = document.getElementById("ref-id");
+  var titleEl = document.getElementById("card-title");
+  var sourceEl = document.getElementById("card-source");
+  var linkEl = document.getElementById("card-link");
+  var tagsEl = document.getElementById("card-tags");
+  var memoEl = document.getElementById("card-memo");
+  var matchedEl = document.getElementById("matched");
+  var fileNameEl = document.getElementById("file-name");
+  var folderNameEl = document.getElementById("folder-name");
+  var copyButton = document.getElementById("copy-button");
+  var copiedEl = document.getElementById("copied");
+
+  var current = null;
+  var cardSeq = 0;
+
+  function tokenize(text) {
+    return (text.toLowerCase().match(/[0-9a-z가-힣]+/g) || []);
+  }
+
+  function containsWord(text, word) {
+    var escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var pattern = "(^|[^0-9a-z가-힣])" + escaped + "([^0-9a-z가-힣]|$)";
+    return new RegExp(pattern, "i").test(text);
+  }
+
+  function fieldText(item) {
+    return [item.title].concat(item.tags).concat([item.memo]).join(" ");
+  }
+
+  function findBest(query) {
+    var words = tokenize(query);
+    var best = null;
+    var bestScore = 0;
+    var bestMatched = [];
+
+    REFS.forEach(function (item) {
+      var text = fieldText(item);
+      var matched = words.filter(function (word) { return containsWord(text, word); });
+      if (matched.length > bestScore) {
+        bestScore = matched.length;
+        best = item;
+        bestMatched = matched;
+      }
+    });
+
+    return { item: best, matched: bestMatched, score: bestScore };
+  }
+
+  function sceneWord(query) {
+    var word = query.trim()
+      .replace(/\s+/g, "_")
+      .replace(/[,./?!\'"]/g, "")
+      .replace(/_+/g, "_")
+      .replace(/^_+|_+$/g, "");
+
+    if (word.length > 40) { word = word.slice(0, 40).replace(/_+$/, ""); }
+    return word || "장면";
+  }
+
+  function showMessage(text, isError) {
+    statusEl.textContent = text;
+    statusEl.className = "status" + (isError ? " is-error" : "");
+  }
+
+  function clearResult() {
+    cardEl.hidden = true;
+    metaEl.hidden = true;
+    current = null;
+    refIdEl.textContent = "";
+    titleEl.textContent = "";
+    sourceEl.textContent = "";
+    linkEl.href = "#";
+    linkEl.textContent = "";
+    tagsEl.innerHTML = "";
+    memoEl.textContent = "";
+    matchedEl.innerHTML = "";
+    fileNameEl.textContent = "";
+    folderNameEl.textContent = "";
+    copiedEl.textContent = "";
+  }
+
+  function makeCard(item, matched) {
+    cardSeq += 1;
+    current = item;
+
+    refIdEl.textContent = item.id;
+    titleEl.textContent = item.title;
+    sourceEl.textContent = item.source;
+    linkEl.href = item.link;
+    linkEl.textContent = item.link;
+
+    tagsEl.innerHTML = "";
+    item.tags.forEach(function (tag) {
+      var li = document.createElement("li");
+      li.textContent = tag;
+      tagsEl.appendChild(li);
+    });
+
+    memoEl.textContent = item.memo;
+
+    matchedEl.innerHTML = "";
+    matched.forEach(function (word) {
+      var span = document.createElement("span");
+      span.textContent = word;
+      matchedEl.appendChild(span);
+    });
+
+    var folder = sceneWord(input.value);
+    var number = String(cardSeq).padStart(2, "0");
+    fileNameEl.textContent = folder + "_분위기_" + number;
+    folderNameEl.textContent = folder;
+
+    cardEl.hidden = false;
+    metaEl.hidden = false;
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    copiedEl.textContent = "";
+
+    var query = input.value.trim();
+
+    if (query === "") {
+      clearResult();
+      showMessage("장면을 입력해 주세요", true);
+      return;
+    }
+
+    var found = findBest(query);
+
+    if (!found.item || found.score === 0) {
+      clearResult();
+      showMessage("맞는 레퍼런스가 없습니다", true);
+      return;
+    }
+
+    makeCard(found.item, found.matched);
+    showMessage("가장 잘 맞는 레퍼런스 1건을 골랐어요.");
+  });
+
+  copyButton.addEventListener("click", function () {
+    if (!current) {
+      copiedEl.textContent = "먼저 장면을 입력해 카드를 만들어 주세요.";
+      return;
+    }
+
+    var text = current.link + "\n" + current.memo;
+    var done = function () {
+      copiedEl.textContent = "링크와 메모를 복사했어요.";
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {
+        legacyCopy(text, done);
+      });
+    } else {
+      legacyCopy(text, done);
+    }
+  });
+
+  function legacyCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    if (ok) {
+      done();
+    } else {
+      copiedEl.textContent = "복사에 실패했어요. 링크와 메모를 직접 선택해 복사해 주세요.";
+    }
+  }
+</script>
+</body>
+</html>

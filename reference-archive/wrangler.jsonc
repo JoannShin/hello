@@ -1,0 +1,15 @@
+{
+  // Cloudflare에 올리는 설정. database_id는 저장소를 만들면 나온다.
+  "name": "pickut",
+  "main": "cloud/worker.js",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node cloud/build.js" },
+  "assets": { "directory": "./cloud/dist", "binding": "ASSETS", "run_worker_first": ["/api/*", "/health", "/download/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "pickut", "database_id": "08e63f7f-0102-4d7e-b9b7-cea461d73e74", "migrations_dir": "cloud/migrations" }],
+  // 날마다 한국 시간 새벽 4시에 기간이 지난 정보를 지운다
+  "triggers": { "crons": ["0 19 * * *"] },
+  // 두 칸을 채워야 체험 신청이 열린다. 약관과 개인정보 안내에 그대로 보인다
+  "vars": { "CONTACT_EMAIL": "", "OPERATOR_NAME": "PICKUT", "MAIL_USER": "cogus.work@gmail.com" }, // MAIL_USER: 초대 메일을 보내는 Gmail. 비밀번호는 여기 적지 말고 npx wrangler secret put MAIL_PASSWORD
+  // 접속 기록을 남기지 않는다. 문제가 생기면 그때만 npx wrangler tail 로 본다
+  "observability": { "enabled": false }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PICKUT 피컷: 장면을 남긴 이유까지 찾는 곳</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body class="site">
+<header class="top"><a href="/" class="brand"><img src="/logo.svg" alt="" width="34" height="34">PICKUT</a><a class="btn" href="/app">로그인</a></header>
+<main>
+  <section class="hero">
+    <div>
+      <h1>그 장면을<br>왜 남겼는지까지<br>찾아보세요</h1>
+      <p class="lead">광고와 영상의 한 장면을, 남긴 이유와 함께 모으고 찾는 레퍼런스 서랍이에요.</p>
+      <ul class="what">
+        <li><b>남기기</b> 유튜브와 비메오의 장면을 골라, 왜 마음에 남았는지 적어요.</li>
+        <li><b>찾기</b> ‘추격’이나 ‘외로움’을 검색하면 모두의 기록에서 장면을 찾아요.</li>
+        <li><b>구하기</b> 못 찾은 레퍼는 물어보세요. 다른 사람이 장면을 붙여 답해요.</li>
+        <li><b>모으기</b> <span>보드에 분야별로 모아요. <a href="/mac">Mac 앱</a>을 쓰면 내 영상 파일도 정리하고 보드를 웹과 맞춰요.</span></li>
+      </ul>
+      <p class="try"><a class="btn solid" href="/demo">로그인 없이 체험해 보기</a> <span class="meta">광고 영상이 든 연습용 서랍이에요. 가입하지 않아도 돼요.</span></p>
+    </div>
+    <form id="apply" class="fields panel">
+      <h2>체험 신청</h2>
+      <label>이메일 <input name="email" type="email" required autocomplete="email" maxlength="200"></label>
+      <label>이름 <input name="name" required autocomplete="name" maxlength="40"></label>
+      <label>하는 일 <input name="job" required maxlength="60" placeholder="예: 광고 연출, 편집, 학생"></label>
+      <label>레퍼런스를 찾을 때 무엇이 가장 불편한가요? (안 적어도 돼요) <textarea name="reason" rows="3" maxlength="1000"></textarea></label>
+      <label class="check"><input type="checkbox" name="agree" required> <span>초대 연락을 위해 이메일, 이름, 하는 일, 불편한 점을 모으는 데 동의해요. 가입하지 않으면 신청한 지 180일 뒤에 지워요. 동의하지 않을 수 있지만 그러면 신청을 받을 수 없어요. <a href="/privacy">자세히 보기</a></span></label>
+      <p class="error" role="alert"></p>
+      <button type="submit" class="solid">신청하기</button>
+    </form>
+  </section>
+</main>
+<footer class="foot"><p data-operator></p><nav aria-label="약속"><a href="/terms">이용약관</a><a href="/privacy">개인정보 처리방침</a><a data-contact hidden>문의</a></nav></footer>
+<p id="toast" role="status" aria-live="polite" popover="manual"></p>
+<script type="module" src="/site.js"></script>
+</body>
+</html>

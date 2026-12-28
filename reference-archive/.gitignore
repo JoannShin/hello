@@ -1,0 +1,9 @@
+data/
+cloud/data/
+analyzer/analyzer
+.DS_Store
+cloud/dist/
+.wrangler/
+node_modules/
+.dev.vars
+mac/dist/

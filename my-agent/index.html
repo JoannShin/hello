@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현황판 | 레퍼런스 아카이브 자동 정리</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  .wrap {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 7vw, 5rem);
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    padding-top: 1rem;
+    border-top: 4px solid #000000;
+  }
+
+  .top-main { min-width: 0; }
+
+  .eyebrow {
+    margin: 0 0 0.4rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: rgba(0, 0, 0, 0.62);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3.8vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .meta {
+    margin: 0;
+    font-size: 0.8rem;
+    color: rgba(0, 0, 0, 0.62);
+    white-space: nowrap;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+    align-items: start;
+  }
+
+  .tabs { min-width: 0; }
+
+  .tab-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid #000000;
+    list-style: none;
+  }
+
+  .tab {
+    appearance: none;
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border: 0;
+    border-left: 4px solid transparent;
+    background: transparent;
+    color: #000000;
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tab:hover { background: rgba(0, 0, 0, 0.045); }
+
+  .tab[aria-selected="true"] {
+    background: #000000;
+    color: #ffffff;
+    border-left-color: #0064ff;
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid #0064ff;
+    outline-offset: 2px;
+  }
+
+  .panels { min-width: 0; }
+
+  .panel { margin: 0; }
+  .panel[hidden] { display: none; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0 0 0.9rem;
+    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  h2::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    background: #000000;
+    flex: 0 0 auto;
+    transform: translateY(0.12em);
+  }
+
+  .one-line {
+    margin: 0;
+    padding: 1rem 1.2rem;
+    background: #000000;
+    color: #ffffff;
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+    line-height: 1.8;
+  }
+
+  .one-line .label {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.85em;
+  }
+
+  .lead {
+    margin: 0 0 1rem;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid rgba(0, 0, 0, 0.28);
+    background: #ffffff;
+  }
+
+  table {
+    width: 100%;
+    min-width: 44rem;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  caption {
+    caption-side: top;
+    padding: 0.7rem 0.85rem 0.55rem;
+    color: rgba(0, 0, 0, 0.62);
+    font-size: 0.8rem;
+    text-align: left;
+  }
+
+  th {
+    padding: 0.7rem 0.75rem;
+    background: #000000;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 2px solid #000000;
+  }
+
+  td {
+    padding: 0.75rem 0.75rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.28);
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(even) { background: rgba(0, 0, 0, 0.045); }
+
+  .now {
+    color: #7a5200;
+  }
+
+  .score {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: #7a5200;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #panel-2 table th:nth-child(3),
+  #panel-2 table td:nth-child(3) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tag {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid currentColor;
+    font-size: 0.72em;
+    line-height: 1.5;
+    vertical-align: 0.12em;
+    white-space: nowrap;
+  }
+
+  .status {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid #000000;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .status.done {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  .status.todo {
+    background: #ffffff;
+    color: #0064ff;
+    border-color: #0064ff;
+  }
+
+  .note {
+    margin: 0.85rem 0 0;
+    color: rgba(0, 0, 0, 0.62);
+    font-size: 0.82rem;
+  }
+
+  .issues {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .issue {
+    padding: 1rem 1.15rem;
+    border: 1px solid rgba(0, 0, 0, 0.28);
+  }
+
+  .issue h3 {
+    margin: 0 0 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .issue p {
+    margin: 0;
+    color: rgba(0, 0, 0, 0.62);
+  }
+
+  .issue p.pending {
+    color: #7a5200;
+  }
+
+  .links {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  .links li + li { margin-top: 0.35rem; }
+
+  a {
+    color: #0064ff;
+    text-underline-offset: 0.18em;
+  }
+
+  .footer {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.28);
+    color: rgba(0, 0, 0, 0.62);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 44rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tab-list {
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 0.5rem;
+      border-top: 0;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 0.5rem;
+      scrollbar-width: thin;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      border-left: 0;
+      border-bottom: 3px solid transparent;
+      padding: 0.55rem 0.8rem;
+    }
+
+    .tab[aria-selected="true"] {
+      border-left: 0;
+      border-bottom-color: #0064ff;
+    }
+
+    .issues { grid-template-columns: 1fr; }
+    .meta { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-main">
+      <p class="eyebrow">현황판</p>
+      <h1>레퍼런스 아카이브 자동 정리</h1>
+    </div>
+    <p class="meta">2026. 12. 22 · 문서 담당</p>
+  </header>
+
+  <div class="layout">
+    <nav class="tabs" aria-label="현황판 항목">
+      <div class="tab-list" role="tablist" aria-orientation="vertical">
+        <button type="button" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" tabindex="0" class="tab">과제 한 줄</button>
+        <button type="button" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1" class="tab">지금과 목표</button>
+        <button type="button" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1" class="tab">로드맵</button>
+        <button type="button" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1" class="tab">막힌 것과 도움이 필요한 것</button>
+        <button type="button" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false" tabindex="-1" class="tab">결과물 링크</button>
+      </div>
+    </nav>
+
+    <div class="panels">
+      <section role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0" class="panel">
+        <h2 id="task">과제 한 줄</h2>
+        <p class="one-line"><span class="label">과제</span> 레퍼런스 아카이브 자동 정리 <span class="label">·</span> <span class="label">담당</span> 문서 담당</p>
+      </section>
+
+      <section role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0" class="panel" hidden>
+        <h2 id="progress">지금과 목표</h2>
+        <p class="lead">광고 연출가 신채현 1명이 키워드 검색·영상 다운로드·폴더 정리·컷 편집에 하루 약 4~5시간을 쓰고 있어요. 레퍼런스 검색과 카드 확인 시간을 줄여 하루 1시간(현재 4~5시간의 약 20~25%)을 아끼는 것을 가정했고, 재검색 시간은 아직 재지 않았어요.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>붙여넣은 입력 기준 지표</caption>
+            <thead>
+              <tr>
+                <th scope="col">지표</th>
+                <th scope="col" class="num">지금 값</th>
+                <th scope="col">목표 값</th>
+                <th scope="col">재는 방법</th>
+                <th scope="col" class="num">점수</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>같은 레퍼런스를 다시 찾는 시간(재검색 시간)</td>
+                <td class="now num">아직</td>
+                <td>재검색 시간 절반으로 줄이기 <span class="tag">가정</span></td>
+                <td>반복 과업의 재검색 시간 기록(초) / 기준선 먼저 측정</td>
+                <td class="score">아직</td>
+              </tr>
+              <tr>
+                <td>카드 정보의 정확성</td>
+                <td class="now num">아직</td>
+                <td>카드 정보가 정확할 것</td>
+                <td>카드 표본 vs 원본 검색 결과 대조(제목·출처·링크·태그·메모)</td>
+                <td class="score">아직</td>
+              </tr>
+              <tr>
+                <td>제안한 파일·폴더 이름의 일관성</td>
+                <td class="now num">아직</td>
+                <td>제안한 파일·폴더 이름이 일관되게 남을 것</td>
+                <td>제안 이름 vs 규칙(장면어·언어·번호·중복) 준수 항목 수</td>
+                <td class="score">아직</td>
+              </tr>
+              <tr>
+                <td>필요한 구간 캡처 소요 시간</td>
+                <td class="now num">아직</td>
+                <td>짧은 구간을 직접 캡처해 남길 수 있는 수준</td>
+                <td>캡처 시작~저장 시간 기록(초)</td>
+                <td class="score">아직</td>
+              </tr>
+              <tr>
+                <td>화질·메타데이터 보존</td>
+                <td class="now num">아직</td>
+                <td>원본 대비 허용 품질과 출처·타임스탬프 유지</td>
+                <td>캡처 전후 화질 비교 / 출처·타임스탬프·메모 유지 확인</td>
+                <td class="score">아직</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">재검색 시간 절반은 가정이고, 지금 값·점수는 기준선을 잰 뒤에만 채웁니다. 화질·메타데이터 목표 수치는 이번 주 미정이에요. 현재 하루 전체 작업 시간 4~5시간 기록만 있고, 재검색 시간 기록은 없어요.</p>
+      </section>
+
+      <section role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="0" class="panel" hidden>
+        <h2 id="roadmap">로드맵</h2>
+        <div class="table-scroll">
+          <table>
+            <caption>Day 2부터 Day 6까지</caption>
+            <thead>
+              <tr>
+                <th scope="col">목표</th>
+                <th scope="col">확인할 것</th>
+                <th scope="col">상태</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Day 2 · 주제와 에이전트 팀</td>
+                <td class="now">아직</td>
+                <td><span class="status done">완료</span></td>
+              </tr>
+              <tr>
+                <td>Day 3 · 검수 단위로 나눠 맡기기</td>
+                <td class="now">아직</td>
+                <td><span class="status todo">예정</span></td>
+              </tr>
+              <tr>
+                <td>Day 4 · 채점하고 고치기</td>
+                <td class="now">아직</td>
+                <td><span class="status todo">예정</span></td>
+              </tr>
+              <tr>
+                <td>Day 5 · GitHub에 올리고 발표 준비</td>
+                <td class="now">아직</td>
+                <td><span class="status todo">예정</span></td>
+              </tr>
+              <tr>
+                <td>Day 6 · 발표</td>
+                <td class="now">아직</td>
+                <td><span class="status todo">예정</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">확인할 것은 문서에 정해진 내용이 없어 '아직'으로 두었습니다.</p>
+      </section>
+
+      <section role="tabpanel" id="panel-4" aria-labelledby="tab-4" tabindex="0" class="panel" hidden>
+        <h2 id="blockers">막힌 것과 도움이 필요한 것</h2>
+        <div class="issues">
+          <div class="issue">
+            <h3>막힌 것</h3>
+            <p class="pending">아직</p>
+          </div>
+          <div class="issue">
+            <h3>도움이 필요한 것</h3>
+            <p class="pending">아직</p>
+          </div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-5" aria-labelledby="tab-5" tabindex="0" class="panel" hidden>
+        <h2 id="links">결과물 링크</h2>
+        <ul class="links">
+          <li><a href="topic.html">topic.html</a> — 주제 페이지</li>
+          <li><a href="agents-plan.md">agents-plan.md</a> — 에이전트 계획표</li>
+        </ul>
+        <p class="note">이 폴더에서 바로 열 수 있는 파일입니다.</p>
+      </section>
+    </div>
+  </div>
+
+  <p class="footer">topic.html과 agents-plan.md를 근거로 만들었고, 없는 값은 '아직'으로 두었습니다.</p>
+</div>
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    var panels = tabs.map(function (tab) {
+      return document.getElementById(tab.getAttribute('aria-controls'));
+    });
+
+    function select(index, moveFocus) {
+      tabs.forEach(function (tab, i) {
+        var selected = i === index;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected) {
+          tab.classList.add('is-active');
+        } else {
+          tab.classList.remove('is-active');
+        }
+        panels[i].hidden = !selected;
+      });
+      if (moveFocus) {
+        tabs[index].focus();
+      }
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () {
+        select(index, false);
+      });
+
+      tab.addEventListener('keydown', function (event) {
+        var next = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          next = (index + 1) % tabs.length;
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          next = (index - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+          next = 0;
+        } else if (event.key === 'End') {
+          next = tabs.length - 1;
+        }
+        if (next === null) {
+          return;
+        }
+        event.preventDefault();
+        select(next, true);
+      });
+    });
+
+    select(0, false);
+  })();
+</script>
+</body>
+</html>
